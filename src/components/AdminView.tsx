@@ -3,6 +3,7 @@ import QRCode from 'qrcode';
 import {
   AlertTriangle,
   Download,
+  MapPin,
   Minus,
   Package,
   Plus,
@@ -18,6 +19,10 @@ import { DishImage } from './DishImage';
 
 export const AdminView: React.FC = () => {
   const {
+    branches,
+    activeBranch,
+    selectBranch,
+    updateBranch,
     menu,
     settings,
     adjustItemStock,
@@ -33,14 +38,14 @@ export const AdminView: React.FC = () => {
   const [search, setSearch] = useState('');
   const [qrMap, setQrMap] = useState<Record<number, string>>({});
 
-  // Generate scannable QR data URLs for Mesa 1..12 when QR tab opens
+  // Generate scannable QR data URLs for activeBranch Mesa 1..12 (?local=centro&mesa=1)
   useEffect(() => {
     if (tab !== 'qr') return;
     let active = true;
     const baseUrl = `${window.location.origin}${window.location.pathname}`;
     Promise.all(
       Array.from({ length: 12 }, (_, idx) => idx + 1).map(async (mesaNum) => {
-        const url = `${baseUrl}?mesa=${mesaNum}`;
+        const url = `${baseUrl}?local=${activeBranch.id}&mesa=${mesaNum}`;
         const dataUrl = await QRCode.toDataURL(url, {
           width: 240,
           margin: 2,
@@ -59,7 +64,7 @@ export const AdminView: React.FC = () => {
     return () => {
       active = false;
     };
-  }, [tab]);
+  }, [tab, activeBranch.id]);
 
   const lowStockCount = useMemo(
     () => menu.filter((m) => m.stock > 0 && m.stock <= m.lowStockThreshold).length,
@@ -81,45 +86,76 @@ export const AdminView: React.FC = () => {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-28 md:pb-16">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#0B252E]/10">
         <div>
-          <p className="text-xs font-semibold text-[#0B8E9A]">Panel de Administración</p>
+          <p className="text-xs font-semibold text-[#0B8E9A]">
+            Panel Admin Multi-Local · {activeBranch.name}
+          </p>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0B252E] mt-0.5">
-            Stock en Tiempo Real, QR y Configuración
+            Stock, QR de Mesas y Configuración
           </h1>
           <p className="text-xs sm:text-sm text-[#0B252E]/65 mt-1">
-            {menu.length} productos en carta · {lowStockCount} con stock bajo · {outStockCount}{' '}
-            agotados
+            {menu.length} productos · {lowStockCount} stock bajo en {activeBranch.shortName} ·{' '}
+            {outStockCount} agotados
           </p>
         </div>
 
-        <div className="inline-flex p-1 bg-[#EBF3F5] rounded-xl">
-          {[
-            { id: 'stock' as const, label: 'Stock y Carta', icon: Package },
-            { id: 'qr' as const, label: 'QR de Mesas', icon: QrCode },
-            { id: 'settings' as const, label: 'Negocio', icon: Settings },
-          ].map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setTab(item.id)}
-                className={`min-h-[40px] px-3.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  tab === item.id
-                    ? 'bg-white text-[#0B252E] shadow-xs'
-                    : 'text-[#0B252E]/65 hover:text-[#0B252E]'
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-                {item.label}
-              </button>
-            );
-          })}
+        <div className="flex flex-wrap items-center gap-2.5">
+          {/* Branch selector inside Admin */}
+          <div className="inline-flex p-1 bg-[#0B252E] rounded-xl">
+            {branches.map((branch) => {
+              const selected = branch.id === activeBranch.id;
+              return (
+                <button
+                  key={branch.id}
+                  type="button"
+                  onClick={() => selectBranch(branch.id)}
+                  className={`min-h-[38px] px-3 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer ${
+                    selected ? 'bg-[#0B8E9A] text-white' : 'text-white/70 hover:text-white'
+                  }`}
+                >
+                  <MapPin className="w-3.5 h-3.5 text-[#FDE047]" />
+                  {branch.shortName}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="inline-flex p-1 bg-[#EBF3F5] rounded-xl">
+            {[
+              { id: 'stock' as const, label: 'Stock y Carta', icon: Package },
+              { id: 'qr' as const, label: 'QR de Mesas', icon: QrCode },
+              { id: 'settings' as const, label: 'Negocio', icon: Settings },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setTab(item.id)}
+                  className={`min-h-[38px] px-3.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    tab === item.id
+                      ? 'bg-white text-[#0B252E] shadow-xs'
+                      : 'text-[#0B252E]/65 hover:text-[#0B252E]'
+                  }`}
+                >
+                  <Icon className="w-4 h-4" />
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
-      {/* TAB 1: REAL-TIME STOCK & PRICES */}
+      {/* TAB 1: REAL-TIME PER-BRANCH STOCK & SHARED PRICES */}
       {tab === 'stock' && (
         <div className="mt-6 space-y-5">
+          <div className="rounded-2xl bg-[#E3F6F8] border border-[#0B8E9A]/20 px-4 py-3 text-xs text-[#0B252E] flex flex-wrap items-center justify-between gap-2">
+            <span>
+              Editando stock independiente de <strong>{activeBranch.name}</strong> · Los precios se
+              sincronizan en ambos locales.
+            </span>
+          </div>
+
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="inline-flex items-center gap-1 p-1 bg-white border border-[#0B252E]/10 rounded-xl w-fit">
               {[
@@ -176,7 +212,10 @@ export const AdminView: React.FC = () => {
                         <p className="text-xs text-[#0B252E]/55">
                           {cat?.name}
                           {isOut && (
-                            <span className="text-[#D93E1E] font-bold"> · Agotado en carta</span>
+                            <span className="text-[#D93E1E] font-bold">
+                              {' '}
+                              · Agotado en {activeBranch.shortName}
+                            </span>
                           )}
                           {isLow && (
                             <span className="text-[#D97706] font-bold inline-flex items-center gap-1 ml-1">
@@ -189,7 +228,7 @@ export const AdminView: React.FC = () => {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-3 md:justify-end">
-                      {/* Inline Price Control */}
+                      {/* Shared Price Control */}
                       <div className="flex items-center gap-1.5">
                         <span className="text-xs text-[#0B252E]/55 font-mono">S/</span>
                         <input
@@ -208,7 +247,7 @@ export const AdminView: React.FC = () => {
                         />
                       </div>
 
-                      {/* Real-time Stock Stepper */}
+                      {/* Real-time Per-Branch Stock Stepper */}
                       <div className="inline-flex items-center rounded-xl border border-[#0B252E]/15 bg-white">
                         <button
                           type="button"
@@ -243,7 +282,6 @@ export const AdminView: React.FC = () => {
                         </button>
                       </div>
 
-                      {/* Quick stock actions */}
                       <button
                         type="button"
                         onClick={() => adjustItemStock(item.id, 10)}
@@ -272,20 +310,20 @@ export const AdminView: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 2: REAL TABLE QR CODES */}
+      {/* TAB 2: REAL PER-BRANCH TABLE QR CODES */}
       {tab === 'qr' && (
         <div className="mt-6 space-y-5">
           <div className="rounded-2xl bg-[#E3F6F8] border border-[#0B8E9A]/20 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 className="font-display text-lg font-bold text-[#0B252E]">
-                Códigos QR listos para imprimir por mesa
+                Códigos QR de Mesas · {activeBranch.name}
               </h2>
               <p className="text-xs text-[#0B252E]/75 mt-1 leading-relaxed">
-                Cada QR abre automáticamente la carta de El Trucha en la mesa correspondiente (
-                <span className="font-mono">?mesa=1</span> a <span className="font-mono">?mesa=12</span>)
-                respetando la modalidad actual:{' '}
+                Cada QR abre automáticamente la carta de <strong>{activeBranch.name}</strong> en la
+                mesa correspondiente (<span className="font-mono">?local={activeBranch.id}&mesa=1</span> a{' '}
+                <span className="font-mono">12</span>) en modalidad:{' '}
                 <strong>
-                  {settings.tableOrderingMode === 'direct_kitchen'
+                  {activeBranch.tableOrderingMode === 'direct_kitchen'
                     ? 'Pedido Directo a Cocina'
                     : 'Solo Ver Carta Digital'}
                 </strong>
@@ -306,13 +344,15 @@ export const AdminView: React.FC = () => {
                   referrerPolicy="no-referrer"
                   className="w-12 h-12 rounded-full object-cover border border-[#0B8E9A]/40 bg-[#05222B] mb-1.5"
                 />
-                <p className="text-xs font-semibold text-[#0B8E9A]">Cevichería El Trucha</p>
+                <p className="text-xs font-semibold text-[#0B8E9A]">
+                  El Trucha · {activeBranch.name}
+                </p>
                 <h3 className="font-display text-xl font-bold text-[#0B252E]">Mesa {mesaNum}</h3>
                 <div className="my-4 w-40 h-40 rounded-xl bg-[#F6FAFB] border border-[#0B252E]/8 flex items-center justify-center overflow-hidden">
                   {qrMap[mesaNum] ? (
                     <img
                       src={qrMap[mesaNum]}
-                      alt={`Código QR Mesa ${mesaNum}`}
+                      alt={`Código QR ${activeBranch.name} Mesa ${mesaNum}`}
                       className="w-full h-full object-contain"
                     />
                   ) : (
@@ -322,7 +362,7 @@ export const AdminView: React.FC = () => {
                 <div className="w-full flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => enterTableMode(mesaNum)}
+                    onClick={() => enterTableMode(mesaNum, activeBranch.id)}
                     className="flex-1 min-h-[40px] rounded-xl bg-[#0B252E] hover:bg-[#0D3D4A] text-white text-xs font-bold cursor-pointer"
                   >
                     Abrir Mesa
@@ -330,7 +370,7 @@ export const AdminView: React.FC = () => {
                   {qrMap[mesaNum] && (
                     <a
                       href={qrMap[mesaNum]}
-                      download={`QR-El-Trucha-Mesa-${mesaNum}.png`}
+                      download={`QR-El-Trucha-${activeBranch.id}-Mesa-${mesaNum}.png`}
                       aria-label={`Descargar QR Mesa ${mesaNum}`}
                       className="min-h-[40px] min-w-[40px] rounded-xl border border-[#0B252E]/15 hover:bg-[#F6FAFB] flex items-center justify-center text-[#0B252E]"
                     >
@@ -344,49 +384,77 @@ export const AdminView: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 3: BUSINESS SETTINGS */}
+      {/* TAB 3: PER-BRANCH SETTINGS + MASTER ADMIN PIN */}
       {tab === 'settings' && (
         <div className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-7 rounded-2xl bg-white border border-[#0B252E]/10 p-6 space-y-5">
             <h2 className="font-display text-xl font-bold text-[#0B252E] flex items-center gap-2">
               <Sliders className="w-5 h-5 text-[#0B8E9A]" />
-              Configuración de Pedidos, Yape y WhatsApp
+              Configuración · {activeBranch.name}
             </h2>
 
             <div className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-[#0B252E] mb-1.5">
+                    Nombre del local
+                  </label>
+                  <input
+                    type="text"
+                    value={activeBranch.name}
+                    onChange={(e) => updateBranch(activeBranch.id, { name: e.target.value })}
+                    className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#0B252E]/15 text-sm focus:outline-none focus:border-[#0B8E9A]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-[#0B252E] mb-1.5">
+                    Zona / Referencia
+                  </label>
+                  <input
+                    type="text"
+                    value={activeBranch.zone}
+                    onChange={(e) => updateBranch(activeBranch.id, { zone: e.target.value })}
+                    className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#0B252E]/15 text-sm focus:outline-none focus:border-[#0B8E9A]"
+                  />
+                </div>
+              </div>
+
               <div>
                 <label className="block text-xs font-bold text-[#0B252E] mb-2">
-                  Modalidad de atención en Mesa (QR)
+                  Modalidad de atención en Mesa ({activeBranch.shortName})
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <button
                     type="button"
-                    onClick={() => updateSettings({ tableOrderingMode: 'direct_kitchen' })}
+                    onClick={() =>
+                      updateBranch(activeBranch.id, { tableOrderingMode: 'direct_kitchen' })
+                    }
                     className={`text-left p-4 rounded-xl border transition-all cursor-pointer ${
-                      settings.tableOrderingMode === 'direct_kitchen'
+                      activeBranch.tableOrderingMode === 'direct_kitchen'
                         ? 'border-[#0B8E9A] bg-[#E3F6F8]/60 text-[#0B252E]'
                         : 'border-[#0B252E]/12 bg-white text-[#0B252E]/70'
                     }`}
                   >
                     <p className="text-sm font-bold">Pedido Directo a Cocina</p>
                     <p className="text-xs mt-1 opacity-80">
-                      El cliente escanea el QR de su mesa, ordena rondas directo a cocina y el mozo
-                      cobra la cuenta al final.
+                      El cliente escanea el QR, ordena rondas directo a cocina y el mozo cobra al
+                      final.
                     </p>
                   </button>
                   <button
                     type="button"
-                    onClick={() => updateSettings({ tableOrderingMode: 'view_only' })}
+                    onClick={() =>
+                      updateBranch(activeBranch.id, { tableOrderingMode: 'view_only' })
+                    }
                     className={`text-left p-4 rounded-xl border transition-all cursor-pointer ${
-                      settings.tableOrderingMode === 'view_only'
+                      activeBranch.tableOrderingMode === 'view_only'
                         ? 'border-[#0B8E9A] bg-[#E3F6F8]/60 text-[#0B252E]'
                         : 'border-[#0B252E]/12 bg-white text-[#0B252E]/70'
                     }`}
                   >
                     <p className="text-sm font-bold">Solo Ver Carta Digital</p>
                     <p className="text-xs mt-1 opacity-80">
-                      El QR abre la carta con fotos y precios en modo consulta para pedir
-                      directamente al mozo.
+                      El QR abre la carta con fotos y precios para pedir directamente al mozo.
                     </p>
                   </button>
                 </div>
@@ -395,23 +463,25 @@ export const AdminView: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-[#0B252E] mb-1.5">
-                    WhatsApp del negocio (con código 51)
+                    WhatsApp del local (con código 51)
                   </label>
                   <input
                     type="text"
-                    value={settings.whatsappPhone}
-                    onChange={(e) => updateSettings({ whatsappPhone: e.target.value })}
+                    value={activeBranch.whatsappPhone}
+                    onChange={(e) =>
+                      updateBranch(activeBranch.id, { whatsappPhone: e.target.value })
+                    }
                     className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#0B252E]/15 font-mono text-sm focus:outline-none focus:border-[#0B8E9A]"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-[#0B252E] mb-1.5">
-                    Número Yape para copiar
+                    Número Yape del local
                   </label>
                   <input
                     type="text"
-                    value={settings.yapeNumber}
-                    onChange={(e) => updateSettings({ yapeNumber: e.target.value })}
+                    value={activeBranch.yapeNumber}
+                    onChange={(e) => updateBranch(activeBranch.id, { yapeNumber: e.target.value })}
                     className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#0B252E]/15 font-mono text-sm focus:outline-none focus:border-[#0B8E9A]"
                   />
                 </div>
@@ -423,8 +493,8 @@ export const AdminView: React.FC = () => {
                 </label>
                 <input
                   type="text"
-                  value={settings.yapeHolder}
-                  onChange={(e) => updateSettings({ yapeHolder: e.target.value })}
+                  value={activeBranch.yapeHolder}
+                  onChange={(e) => updateBranch(activeBranch.id, { yapeHolder: e.target.value })}
                   className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#0B252E]/15 text-sm focus:outline-none focus:border-[#0B8E9A]"
                 />
               </div>
@@ -438,9 +508,11 @@ export const AdminView: React.FC = () => {
                     type="number"
                     min="0"
                     step="0.5"
-                    value={settings.deliveryFee}
+                    value={activeBranch.deliveryFee}
                     onChange={(e) =>
-                      updateSettings({ deliveryFee: Math.max(0, Number(e.target.value) || 0) })
+                      updateBranch(activeBranch.id, {
+                        deliveryFee: Math.max(0, Number(e.target.value) || 0),
+                      })
                     }
                     className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#0B252E]/15 font-mono text-sm focus:outline-none focus:border-[#0B8E9A]"
                   />
@@ -453,9 +525,9 @@ export const AdminView: React.FC = () => {
                     type="number"
                     min="0"
                     step="5"
-                    value={settings.freeDeliveryThreshold}
+                    value={activeBranch.freeDeliveryThreshold}
                     onChange={(e) =>
-                      updateSettings({
+                      updateBranch(activeBranch.id, {
                         freeDeliveryThreshold: Math.max(0, Number(e.target.value) || 0),
                       })
                     }
@@ -467,7 +539,7 @@ export const AdminView: React.FC = () => {
               <div className="pt-4 border-t border-[#0B252E]/10 grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-[#0B252E] mb-1.5">
-                    Clave Admin (4 dígitos)
+                    PIN Admin Maestro
                   </label>
                   <input
                     type="text"
@@ -483,32 +555,32 @@ export const AdminView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-[#0B252E] mb-1.5">
-                    Clave Cocina (4 dígitos)
+                    PIN Cocina ({activeBranch.shortName})
                   </label>
                   <input
                     type="text"
                     inputMode="numeric"
                     maxLength={4}
-                    value={settings.kitchenPin}
+                    value={activeBranch.kitchenPin}
                     onChange={(e) => {
                       const clean = e.target.value.replace(/\D/g, '').slice(0, 4);
-                      if (clean.length > 0) updateSettings({ kitchenPin: clean });
+                      if (clean.length > 0) updateBranch(activeBranch.id, { kitchenPin: clean });
                     }}
                     className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#0B252E]/15 font-mono text-base font-bold tracking-widest focus:outline-none focus:border-[#0B8E9A]"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-[#0B252E] mb-1.5">
-                    Clave Mozo (4 dígitos)
+                    PIN Mozo ({activeBranch.shortName})
                   </label>
                   <input
                     type="text"
                     inputMode="numeric"
                     maxLength={4}
-                    value={settings.waiterPin}
+                    value={activeBranch.waiterPin}
                     onChange={(e) => {
                       const clean = e.target.value.replace(/\D/g, '').slice(0, 4);
-                      if (clean.length > 0) updateSettings({ waiterPin: clean });
+                      if (clean.length > 0) updateBranch(activeBranch.id, { waiterPin: clean });
                     }}
                     className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#0B252E]/15 font-mono text-base font-bold tracking-widest focus:outline-none focus:border-[#0B8E9A]"
                   />
@@ -519,15 +591,14 @@ export const AdminView: React.FC = () => {
 
           <div className="lg:col-span-5 space-y-4">
             <div className="rounded-2xl bg-[#0B252E] text-white p-6 space-y-3">
-              <p className="text-xs font-semibold text-[#FDE047]">Modo Demostración Local</p>
+              <p className="text-xs font-semibold text-[#FDE047]">Arquitectura Multi-Local (2 Sedes)</p>
               <h3 className="font-display text-xl font-bold">
-                Sincronización lista para conectar Supabase
+                Lista para conectar Supabase
               </h3>
               <p className="text-xs text-white/75 leading-relaxed">
-                Actualmente todos los pedidos, stock, cuentas de mesa y reportes se guardan en tu
-                dispositivo y se sincronizan en vivo entre pestañas del navegador. Cuando desees
-                conectar tu proyecto de Supabase, la arquitectura ya está separada por entidades
-                (menú, pedidos, mesas y configuración).
+                Cada local opera de forma independiente con su propio stock, mesas QR, cocina,
+                mozos, Yape y WhatsApp, mientras tú controlas precios y reportes consolidados desde
+                un solo panel maestro.
               </p>
               <button
                 type="button"
@@ -535,7 +606,7 @@ export const AdminView: React.FC = () => {
                 className="mt-2 min-h-[44px] px-4 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold inline-flex items-center gap-2 transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4" />
-                Restaurar datos demo iniciales
+                Restaurar datos demo de 2 locales
               </button>
             </div>
           </div>

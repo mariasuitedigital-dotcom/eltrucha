@@ -1,4 +1,12 @@
-import { MenuCategory, MenuItem, Order, RestaurantSettings, TableState } from '../types';
+import {
+  BranchConfig,
+  BranchId,
+  MenuCategory,
+  MenuItem,
+  Order,
+  RestaurantSettings,
+  TableState,
+} from '../types';
 
 export const IMAGES = {
   heroCeviche: '/src/assets/images/hero_ceviche_trucha_1796680575555.jpg',
@@ -7,6 +15,9 @@ export const IMAGES = {
   trioMarino: '/src/assets/images/dish_trio_marino_1796680577944.jpg',
   lecheCausa: '/src/assets/images/dish_leche_tigre_causa_1796680578496.jpg',
   parihuelaBebidas: '/src/assets/images/dish_parihuela_bebidas_1796680578782.jpg',
+  bebidasChicha: '/src/assets/images/cat_bebidas_chicha_1796690266020.jpg',
+  causaAcevichada: '/src/assets/images/cat_causa_acevichada_1796690268663.jpg',
+  duoCeviche: '/src/assets/images/cat_duo_ceviche_1796690268848.jpg',
   businessLogo: '/src/assets/images/el_trucha_logo_1796682957295.jpg',
   originalMenuPoster: '/assets/aistudio/WhatsApp_Image_2026-12-07_at_12.51.24_PM_fdc1ce1e.jpeg',
 } as const;
@@ -45,7 +56,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
     name: 'Dúos',
     shortName: 'Dúos',
     tagline: 'Combinaciones perfectas de río y mar en un solo plato',
-    image: IMAGES.trioMarino,
+    image: IMAGES.duoCeviche,
   },
   {
     id: 'trios',
@@ -66,14 +77,14 @@ export const MENU_CATEGORIES: MenuCategory[] = [
     name: 'Entradas',
     shortName: 'Entradas',
     tagline: 'Papa amarilla prensada con palta y toques marinos',
-    image: IMAGES.lecheCausa,
+    image: IMAGES.causaAcevichada,
   },
   {
     id: 'bebidas',
     name: 'Bebidas',
     shortName: 'Bebidas',
     tagline: 'Jarras heladas, gaseosas y cervezas bien frías',
-    image: IMAGES.parihuelaBebidas,
+    image: IMAGES.bebidasChicha,
   },
 ];
 
@@ -272,7 +283,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     name: 'Cevicausa',
     description: 'Dúo clásico: Causa de langostino rellena con palta + Ceviche de trucha fresca.',
     price: 28.0,
-    image: IMAGES.lecheCausa,
+    image: IMAGES.causaAcevichada,
     stock: 16,
     lowStockThreshold: 4,
     prepMinutes: 14,
@@ -285,7 +296,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     name: 'Unión a la Orilla',
     description: 'Chicharrón de trucha crocante + Ceviche de trucha salmonada recién hecho.',
     price: 28.0,
-    image: IMAGES.trioMarino,
+    image: IMAGES.duoCeviche,
     stock: 20,
     lowStockThreshold: 5,
     prepMinutes: 15,
@@ -312,7 +323,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     name: 'Enamorado',
     description: 'Chaufa de trucha al wok + Ceviche de trucha fresca con choclo y cancha.',
     price: 28.0,
-    image: IMAGES.trioMarino,
+    image: IMAGES.duoCeviche,
     stock: 19,
     lowStockThreshold: 4,
     prepMinutes: 15,
@@ -438,7 +449,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     name: 'Causa de Langostinos',
     description: 'Papa amarilla prensada con limón y ají amarillo, rellena de palta cremosa y langostinos en salsa golf.',
     price: 18.0,
-    image: IMAGES.lecheCausa,
+    image: IMAGES.causaAcevichada,
     stock: 18,
     lowStockThreshold: 4,
     prepMinutes: 10,
@@ -450,7 +461,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     name: 'Causa Acevichada',
     description: 'Causa limeña de papa amarilla y palta coronada con ceviche de trucha fresca en salsa acevichada.',
     price: 22.0,
-    image: IMAGES.lecheCausa,
+    image: IMAGES.causaAcevichada,
     stock: 15,
     lowStockThreshold: 4,
     prepMinutes: 10,
@@ -465,7 +476,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     name: 'Chicha Morada 1 LT',
     description: 'Jarra helada de maíz morado hervido con piña, manzana, canela, clavo y limón fresco.',
     price: 15.0,
-    image: IMAGES.parihuelaBebidas,
+    image: IMAGES.bebidasChicha,
     stock: 24,
     lowStockThreshold: 5,
     prepMinutes: 3,
@@ -478,7 +489,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     name: 'Limonada 1 LT',
     description: 'Jarra refrescante de limonada recién exprimida con hielo.',
     price: 15.0,
-    image: IMAGES.parihuelaBebidas,
+    image: IMAGES.bebidasChicha,
     stock: 22,
     lowStockThreshold: 5,
     prepMinutes: 3,
@@ -491,7 +502,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     name: 'Inka Kola 1.5 LT',
     description: 'Botella familiar bien helada.',
     price: 15.0,
-    image: IMAGES.parihuelaBebidas,
+    image: IMAGES.bebidasChicha,
     stock: 18,
     lowStockThreshold: 4,
     prepMinutes: 2,
@@ -504,7 +515,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     name: 'Coca Cola 1.5 LT',
     description: 'Botella familiar bien helada.',
     price: 15.0,
-    image: IMAGES.parihuelaBebidas,
+    image: IMAGES.bebidasChicha,
     stock: 18,
     lowStockThreshold: 4,
     prepMinutes: 2,
@@ -517,7 +528,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     name: 'Inka Kola 1 LT',
     description: 'Botella de 1 litro fría.',
     price: 10.0,
-    image: IMAGES.parihuelaBebidas,
+    image: IMAGES.bebidasChicha,
     stock: 20,
     lowStockThreshold: 4,
     prepMinutes: 2,
@@ -530,7 +541,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     name: 'Coca Cola 1 LT',
     description: 'Botella de 1 litro fría.',
     price: 10.0,
-    image: IMAGES.parihuelaBebidas,
+    image: IMAGES.bebidasChicha,
     stock: 20,
     lowStockThreshold: 4,
     prepMinutes: 2,
@@ -543,7 +554,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     name: 'Inka Kola Personal',
     description: 'Botella personal helada.',
     price: 3.0,
-    image: IMAGES.parihuelaBebidas,
+    image: IMAGES.bebidasChicha,
     stock: 36,
     lowStockThreshold: 6,
     prepMinutes: 2,
@@ -556,7 +567,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     name: 'Coca Cola Personal',
     description: 'Botella personal helada.',
     price: 3.0,
-    image: IMAGES.parihuelaBebidas,
+    image: IMAGES.bebidasChicha,
     stock: 36,
     lowStockThreshold: 6,
     prepMinutes: 2,
@@ -569,7 +580,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     name: 'Cuzqueña Negra',
     description: 'Cerveza Cuzqueña Negra helada (620 ml).',
     price: 10.0,
-    image: IMAGES.parihuelaBebidas,
+    image: IMAGES.bebidasChicha,
     stock: 24,
     lowStockThreshold: 5,
     prepMinutes: 2,
@@ -582,7 +593,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     name: 'Cuzqueña Dorada',
     description: 'Cerveza Cuzqueña Dorada helada (620 ml).',
     price: 10.0,
-    image: IMAGES.parihuelaBebidas,
+    image: IMAGES.bebidasChicha,
     stock: 28,
     lowStockThreshold: 5,
     prepMinutes: 2,
@@ -595,7 +606,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     name: 'Cuzqueña de Trigo',
     description: 'Cerveza Cuzqueña de Trigo bien fría (620 ml).',
     price: 10.0,
-    image: IMAGES.parihuelaBebidas,
+    image: IMAGES.bebidasChicha,
     stock: 18,
     lowStockThreshold: 4,
     prepMinutes: 2,
@@ -608,7 +619,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     name: 'Pilsen',
     description: 'Cerveza Pilsen Callao helada (630 ml).',
     price: 10.0,
-    image: IMAGES.parihuelaBebidas,
+    image: IMAGES.bebidasChicha,
     stock: 30,
     lowStockThreshold: 6,
     prepMinutes: 2,
@@ -621,7 +632,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     name: 'Heineken',
     description: 'Cerveza Heineken bien fría.',
     price: 10.0,
-    image: IMAGES.parihuelaBebidas,
+    image: IMAGES.bebidasChicha,
     stock: 16,
     lowStockThreshold: 4,
     prepMinutes: 2,
@@ -630,39 +641,97 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
   },
 ];
 
+export const INITIAL_BRANCHES: BranchConfig[] = [
+  {
+    id: 'centro',
+    name: 'Sede Centro',
+    shortName: 'Centro',
+    zone: 'Huancayo Centro',
+    address: '',
+    whatsappPhone: '51964812345',
+    yapeNumber: '964 812 345',
+    yapeHolder: 'El Trucha · Sede Centro',
+    tableOrderingMode: 'direct_kitchen',
+    deliveryFee: 5.0,
+    freeDeliveryThreshold: 60.0,
+    kitchenPin: '1111',
+    waiterPin: '2222',
+  },
+  {
+    id: 'tambo',
+    name: 'Sede El Tambo',
+    shortName: 'El Tambo',
+    zone: 'El Tambo, Huancayo',
+    address: '',
+    whatsappPhone: '51964899112',
+    yapeNumber: '964 899 112',
+    yapeHolder: 'El Trucha · Sede El Tambo',
+    tableOrderingMode: 'direct_kitchen',
+    deliveryFee: 5.0,
+    freeDeliveryThreshold: 60.0,
+    kitchenPin: '3333',
+    waiterPin: '4444',
+  },
+];
+
 export const INITIAL_SETTINGS: RestaurantSettings = {
   businessName: 'El Trucha',
   slogan: 'Río y Mar en tu Paladar',
   city: 'Huancayo, Junín',
-  address: 'Av. Giráldez 428, Huancayo',
-  whatsappPhone: '51964812345',
-  yapeNumber: '964 812 345',
-  yapeHolder: 'Cevichería El Trucha Huancayo',
-  tableOrderingMode: 'direct_kitchen',
-  deliveryFee: 5.0,
-  freeDeliveryThreshold: 60.0,
   soundEnabled: true,
   adminPin: '1234',
-  kitchenPin: '1111',
-  waiterPin: '2222',
 };
 
-export const INITIAL_TABLES: TableState[] = Array.from({ length: 12 }, (_, idx) => ({
-  tableNumber: idx + 1,
-  label: `Mesa ${idx + 1}`,
-  seats: idx % 3 === 0 ? 6 : 4,
-  billRequested: idx + 1 === 5,
-  billRequestedAt: idx + 1 === 5 ? new Date(Date.now() - 4 * 60 * 1000).toISOString() : undefined,
-  guestName: idx + 1 === 3 ? 'Familia Quispe' : idx + 1 === 5 ? 'Mesa 5 · Cuenta lista' : undefined,
-}));
+export function createInitialBranchStocks(): Record<BranchId, Record<string, number>> {
+  const centro: Record<string, number> = {};
+  const tambo: Record<string, number> = {};
+  INITIAL_MENU_ITEMS.forEach((item, idx) => {
+    centro[item.id] = item.stock;
+    // Slight realistic variation for Sede El Tambo so per-branch stock is visible immediately
+    const delta = idx % 4 === 0 ? -3 : idx % 3 === 0 ? 4 : -1;
+    tambo[item.id] = Math.max(2, item.stock + delta);
+  });
+  return { centro, tambo };
+}
+
+export function createInitialTablesByBranch(): Record<BranchId, TableState[]> {
+  const now = Date.now();
+  const buildTables = (branchId: BranchId): TableState[] =>
+    Array.from({ length: 12 }, (_, idx) => {
+      const num = idx + 1;
+      const isCentroBill = branchId === 'centro' && num === 5;
+      const isTamboBill = branchId === 'tambo' && num === 4;
+      return {
+        tableNumber: num,
+        label: `Mesa ${num}`,
+        seats: idx % 3 === 0 ? 6 : 4,
+        billRequested: isCentroBill || isTamboBill,
+        billRequestedAt:
+          isCentroBill || isTamboBill ? new Date(now - 4 * 60 * 1000).toISOString() : undefined,
+        guestName:
+          branchId === 'centro' && num === 3
+            ? 'Familia Quispe'
+            : branchId === 'tambo' && num === 2
+            ? 'Grupo Rojas'
+            : undefined,
+      };
+    });
+
+  return {
+    centro: buildTables('centro'),
+    tambo: buildTables('tambo'),
+  };
+}
 
 export function createInitialDemoOrders(): Order[] {
   const now = Date.now();
   const minsAgo = (m: number) => new Date(now - m * 60 * 1000).toISOString();
 
   return [
+    // --- SEDE CENTRO ---
     {
       id: 'ord-demo-101',
+      branchId: 'centro',
       code: 'TR-101',
       channel: 'delivery',
       items: [
@@ -688,6 +757,7 @@ export function createInitialDemoOrders(): Order[] {
     },
     {
       id: 'ord-demo-102',
+      branchId: 'centro',
       code: 'TR-102',
       channel: 'table',
       tableNumber: 2,
@@ -708,33 +778,8 @@ export function createInitialDemoOrders(): Order[] {
       paidAt: minsAgo(65),
     },
     {
-      id: 'ord-demo-103',
-      code: 'TR-103',
-      channel: 'delivery',
-      items: [
-        { menuItemId: 'duo-union', name: 'Unión a la Orilla', price: 28, quantity: 1, spiciness: 'Picante huancaíno' },
-        { menuItemId: 'fri-pota', name: 'Chicharrón de Pota', price: 20, quantity: 1 },
-      ],
-      subtotal: 48,
-      deliveryFee: 5,
-      total: 53,
-      status: 'paid',
-      paymentMethod: 'yape',
-      paymentConfirmed: true,
-      customer: {
-        name: 'Diego Huamán',
-        phone: '954119320',
-        address: 'Av. Mariscal Castilla 1420, El Tambo',
-        reference: 'Portón azul',
-        yapeOperationCode: 'YP-90231',
-      },
-      createdAt: minsAgo(75),
-      updatedAt: minsAgo(40),
-      paidAt: minsAgo(40),
-    },
-    // Active table order on Mesa 5 (ready/delivered & requesting bill)
-    {
       id: 'ord-demo-104',
+      branchId: 'centro',
       code: 'TR-104',
       channel: 'table',
       tableNumber: 5,
@@ -752,9 +797,9 @@ export function createInitialDemoOrders(): Order[] {
       createdAt: minsAgo(36),
       updatedAt: minsAgo(18),
     },
-    // Active kitchen preparing order on Mesa 3
     {
       id: 'ord-demo-105',
+      branchId: 'centro',
       code: 'TR-105',
       channel: 'table',
       tableNumber: 3,
@@ -772,9 +817,9 @@ export function createInitialDemoOrders(): Order[] {
       createdAt: minsAgo(9),
       updatedAt: minsAgo(6),
     },
-    // Ready dish waiting for waiter pickup on Mesa 1
     {
       id: 'ord-demo-107',
+      branchId: 'centro',
       code: 'TR-107',
       channel: 'table',
       tableNumber: 1,
@@ -791,9 +836,9 @@ export function createInitialDemoOrders(): Order[] {
       createdAt: minsAgo(11),
       updatedAt: minsAgo(1),
     },
-    // Pending delivery order in Kitchen queue
     {
       id: 'ord-demo-106',
+      branchId: 'centro',
       code: 'TR-106',
       channel: 'delivery',
       items: [
@@ -815,6 +860,119 @@ export function createInitialDemoOrders(): Order[] {
       },
       createdAt: minsAgo(3),
       updatedAt: minsAgo(3),
+    },
+
+    // --- SEDE EL TAMBO ---
+    {
+      id: 'ord-demo-201',
+      branchId: 'tambo',
+      code: 'TR-201',
+      channel: 'delivery',
+      items: [
+        { menuItemId: 'duo-union', name: 'Unión a la Orilla', price: 28, quantity: 2, spiciness: 'Picante huancaíno' },
+        { menuItemId: 'fri-pota', name: 'Chicharrón de Pota', price: 20, quantity: 1 },
+      ],
+      subtotal: 76,
+      deliveryFee: 0,
+      total: 76,
+      status: 'paid',
+      paymentMethod: 'yape',
+      paymentConfirmed: true,
+      customer: {
+        name: 'Diego Huamán',
+        phone: '954119320',
+        address: 'Av. Mariscal Castilla 1420, El Tambo',
+        reference: 'Portón azul',
+        yapeOperationCode: 'YP-90231',
+      },
+      createdAt: minsAgo(88),
+      updatedAt: minsAgo(46),
+      paidAt: minsAgo(46),
+    },
+    {
+      id: 'ord-demo-202',
+      branchId: 'tambo',
+      code: 'TR-202',
+      channel: 'table',
+      tableNumber: 6,
+      roundNumber: 1,
+      items: [
+        { menuItemId: 'trio-sol-mar', name: 'Trío Sol y Mar', price: 35, quantity: 2, spiciness: 'Ají medio' },
+        { menuItemId: 'beb-limonada-1l', name: 'Limonada 1 LT', price: 15, quantity: 1 },
+      ],
+      subtotal: 85,
+      deliveryFee: 0,
+      total: 85,
+      status: 'paid',
+      paymentMethod: 'plin',
+      paymentConfirmed: true,
+      createdAt: minsAgo(64),
+      updatedAt: minsAgo(25),
+      paidAt: minsAgo(25),
+    },
+    {
+      id: 'ord-demo-203',
+      branchId: 'tambo',
+      code: 'TR-203',
+      channel: 'table',
+      tableNumber: 4,
+      roundNumber: 1,
+      items: [
+        { menuItemId: 'cev-pescado', name: 'Ceviche de Pescado', price: 30, quantity: 1, spiciness: 'Ají medio' },
+        { menuItemId: 'arr-chaufa-trucha', name: 'Chaufa de Trucha', price: 23, quantity: 1 },
+        { menuItemId: 'beb-chicha-1l', name: 'Chicha Morada 1 LT', price: 15, quantity: 1 },
+      ],
+      subtotal: 68,
+      deliveryFee: 0,
+      total: 68,
+      status: 'delivered',
+      paymentConfirmed: false,
+      createdAt: minsAgo(28),
+      updatedAt: minsAgo(12),
+    },
+    {
+      id: 'ord-demo-204',
+      branchId: 'tambo',
+      code: 'TR-204',
+      channel: 'table',
+      tableNumber: 2,
+      roundNumber: 1,
+      items: [
+        { menuItemId: 'ent-causa-acev', name: 'Causa Acevichada', price: 22, quantity: 1, spiciness: 'Ají suave' },
+        { menuItemId: 'trio-tiktok', name: 'Trío Tik Tok', price: 35, quantity: 1, spiciness: 'Ají medio' },
+      ],
+      subtotal: 57,
+      deliveryFee: 0,
+      total: 57,
+      status: 'ready',
+      paymentConfirmed: false,
+      createdAt: minsAgo(8),
+      updatedAt: minsAgo(1),
+    },
+    {
+      id: 'ord-demo-205',
+      branchId: 'tambo',
+      code: 'TR-205',
+      channel: 'delivery',
+      items: [
+        { menuItemId: 'cev-trucha', name: 'Ceviche de Trucha', price: 23, quantity: 2, spiciness: 'Ají medio' },
+        { menuItemId: 'beb-inka-1l', name: 'Inka Kola 1 LT', price: 10, quantity: 1 },
+      ],
+      subtotal: 56,
+      deliveryFee: 5,
+      total: 61,
+      status: 'pending',
+      paymentMethod: 'yape',
+      paymentConfirmed: true,
+      customer: {
+        name: 'Marco Antonio Silva',
+        phone: '964510220',
+        address: 'Av. Evitamiento 340, El Tambo',
+        reference: 'Cerca al parque Bolognesi',
+        yapeOperationCode: 'YP-95104',
+      },
+      createdAt: minsAgo(2),
+      updatedAt: minsAgo(2),
     },
   ];
 }

@@ -1,15 +1,16 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   Bike,
   Check,
+  LayoutGrid,
   Plus,
   QrCode,
   Receipt,
   Search,
   UtensilsCrossed,
 } from 'lucide-react';
-import { MENU_CATEGORIES } from '../data/menuData';
+import { IMAGES, MENU_CATEGORIES } from '../data/menuData';
 import { STATUS_LABELS, useRestaurant } from '../store/RestaurantContext';
 import { MenuCategoryId, MenuItem } from '../types';
 import { DishDetailModal } from './DishDetailModal';
@@ -26,9 +27,9 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
 }) => {
   const {
     profile,
+    activeBranch,
     menu,
     session,
-    settings,
     cart,
     cartCount,
     cartSubtotal,
@@ -43,13 +44,42 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [activeDish, setActiveDish] = useState<MenuItem | null>(null);
   const [waiterChecklist, setWaiterChecklist] = useState<string[]>([]);
+  const dishesAnchorRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setSelectedCategory(initialCategory);
   }, [initialCategory]);
 
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const item of menu) {
+      if (!item.active) continue;
+      counts[item.categoryId] = (counts[item.categoryId] || 0) + 1;
+    }
+    return counts;
+  }, [menu]);
+
+  const totalActiveCount = useMemo(
+    () => menu.filter((item) => item.active).length,
+    [menu]
+  );
+
+  const selectedCategoryObj = useMemo(
+    () => MENU_CATEGORIES.find((c) => c.id === selectedCategory),
+    [selectedCategory]
+  );
+
+  const handleSelectCategory = (catId: 'all' | MenuCategoryId) => {
+    setSelectedCategory(catId);
+    if (catId !== 'all') {
+      window.setTimeout(() => {
+        dishesAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    }
+  };
+
   const isDelivery = session.mode === 'delivery';
-  const isViewOnly = !isDelivery && settings.tableOrderingMode === 'view_only';
+  const isViewOnly = !isDelivery && activeBranch.tableOrderingMode === 'view_only';
 
   const tableOpenOrders = !isDelivery ? getTableOpenOrders(session.tableNumber) : [];
   const tableOpenTotal = !isDelivery ? getTableOpenTotal(session.tableNumber) : 0;
@@ -98,13 +128,15 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
           {isDelivery ? (
             <div className="inline-flex items-center gap-2 min-h-[40px] px-3.5 rounded-xl bg-[#FFF3F0] border border-[#E85231]/25 text-[#D93E1E] text-xs font-bold">
               <Bike className="w-4 h-4" />
-              <span>Pedido Delivery · Huancayo</span>
+              <span>Delivery · {activeBranch.name}</span>
             </div>
           ) : (
             <>
               <div className="inline-flex items-center gap-2 min-h-[40px] px-3.5 rounded-xl bg-[#E3F6F8] border border-[#0B8E9A]/25 text-[#0B252E] text-xs font-bold">
                 <QrCode className="w-4 h-4 text-[#0B8E9A]" />
-                <span>Mesa {session.tableNumber}</span>
+                <span>
+                  {activeBranch.shortName} · Mesa {session.tableNumber}
+                </span>
               </div>
 
               {profile !== 'customer' && (
@@ -182,41 +214,119 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
         </div>
       )}
 
-      {/* Visual Photo Category Strip */}
-      <div className="mt-5 flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4 sm:mx-0 sm:px-0">
-        <button
-          type="button"
-          onClick={() => setSelectedCategory('all')}
-          className={`min-h-[44px] px-4 rounded-2xl text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
-            selectedCategory === 'all'
-              ? 'bg-[#0B252E] text-white shadow-sm'
-              : 'bg-white text-[#0B252E] border border-[#0B252E]/10 hover:border-[#0B8E9A]'
-          }`}
-        >
-          Todos
-        </button>
-        {MENU_CATEGORIES.map((cat) => {
-          const active = selectedCategory === cat.id;
-          return (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => setSelectedCategory(cat.id)}
-              className={`min-h-[44px] pl-1.5 pr-3.5 rounded-2xl text-xs font-bold inline-flex items-center gap-2 transition-all whitespace-nowrap shrink-0 cursor-pointer ${
-                active
-                  ? 'bg-[#0B8E9A] text-white shadow-sm'
-                  : 'bg-white text-[#0B252E] border border-[#0B252E]/10 hover:border-[#0B8E9A]'
+      {/* Visual Square Photo Category Grid ("Cuadritos en Fotos") */}
+      <section aria-label="Categorías de la carta" className="mt-5">
+        <div className="grid grid-cols-3 sm:grid-cols-5 gap-2.5 sm:gap-3.5">
+          {/* Tile 0: Toda la Carta */}
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.96 }}
+            onClick={() => handleSelectCategory('all')}
+            className={`group relative aspect-square rounded-2xl overflow-hidden text-left cursor-pointer transition-all ${
+              selectedCategory === 'all'
+                ? 'ring-[3px] ring-[#0B8E9A] ring-offset-2 ring-offset-[#F6FAFB] shadow-lg'
+                : 'border border-[#0B252E]/10 hover:shadow-md'
+            }`}
+          >
+            <DishImage
+              src={IMAGES.heroCeviche}
+              alt="Toda la carta"
+              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+            />
+            <div
+              className={`absolute inset-0 transition-colors ${
+                selectedCategory === 'all'
+                  ? 'bg-gradient-to-t from-[#062129]/95 via-[#0B8E9A]/45 to-[#062129]/25'
+                  : 'bg-gradient-to-t from-[#04141A]/90 via-[#04141A]/35 to-transparent'
               }`}
-            >
-              <DishImage
-                src={cat.image}
-                alt={cat.shortName}
-                className="w-8 h-8 rounded-xl object-cover shrink-0"
-              />
-              <span>{cat.shortName}</span>
-            </button>
-          );
-        })}
+            />
+            {selectedCategory === 'all' && (
+              <span className="absolute top-2 right-2 w-6 h-6 rounded-full bg-[#0B8E9A] text-white flex items-center justify-center shadow-md">
+                <Check className="w-3.5 h-3.5" />
+              </span>
+            )}
+            <span className="absolute top-2 left-2 w-6 h-6 rounded-lg bg-white/15 backdrop-blur-sm text-[#FDE047] flex items-center justify-center">
+              <LayoutGrid className="w-3.5 h-3.5" />
+            </span>
+            <div className="absolute inset-x-0 bottom-0 p-2.5 sm:p-3">
+              <p className="font-display text-xs sm:text-sm font-extrabold text-white leading-tight">
+                Todos
+              </p>
+              <p className="font-mono text-[10px] text-[#FDE047] font-semibold tabular-nums mt-0.5">
+                {totalActiveCount} platos
+              </p>
+            </div>
+          </motion.button>
+
+          {/* Tiles 1–9: Each Category with Distinct Full-Bleed Dish Photography */}
+          {MENU_CATEGORIES.map((cat) => {
+            const active = selectedCategory === cat.id;
+            const count = categoryCounts[cat.id] || 0;
+            return (
+              <motion.button
+                key={cat.id}
+                type="button"
+                whileTap={{ scale: 0.96 }}
+                onClick={() => handleSelectCategory(cat.id)}
+                className={`group relative aspect-square rounded-2xl overflow-hidden text-left cursor-pointer transition-all ${
+                  active
+                    ? 'ring-[3px] ring-[#0B8E9A] ring-offset-2 ring-offset-[#F6FAFB] shadow-lg'
+                    : 'border border-[#0B252E]/10 hover:shadow-md'
+                }`}
+              >
+                <DishImage
+                  src={cat.image}
+                  alt={cat.name}
+                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                />
+                <div
+                  className={`absolute inset-0 transition-colors ${
+                    active
+                      ? 'bg-gradient-to-t from-[#04141A]/95 via-[#0B8E9A]/35 to-transparent'
+                      : 'bg-gradient-to-t from-[#04141A]/90 via-[#04141A]/25 to-transparent'
+                  }`}
+                />
+                {active && (
+                  <span className="absolute top-2 right-2 w-6 h-6 rounded-full bg-[#0B8E9A] text-white flex items-center justify-center shadow-md">
+                    <Check className="w-3.5 h-3.5" />
+                  </span>
+                )}
+                <div className="absolute inset-x-0 bottom-0 p-2.5 sm:p-3">
+                  <p className="font-display text-xs sm:text-sm font-extrabold text-white leading-tight drop-shadow-xs">
+                    {cat.shortName}
+                  </p>
+                  <p className="font-mono text-[10px] text-white/80 font-medium tabular-nums mt-0.5">
+                    {count} {count === 1 ? 'opción' : 'opciones'}
+                  </p>
+                </div>
+              </motion.button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Active Category Section Header */}
+      <div
+        ref={dishesAnchorRef}
+        className="mt-6 scroll-mt-20 flex items-center justify-between gap-3"
+      >
+        <div>
+          <h2 className="font-display text-lg sm:text-xl font-extrabold text-[#0B252E] leading-tight">
+            {selectedCategoryObj ? selectedCategoryObj.name : 'Toda la Carta'}
+          </h2>
+          <p className="text-xs text-[#0B252E]/60 mt-0.5">
+            {filteredMenu.length} {filteredMenu.length === 1 ? 'plato disponible' : 'platos disponibles'}
+          </p>
+        </div>
+        {selectedCategory !== 'all' && (
+          <button
+            type="button"
+            onClick={() => setSelectedCategory('all')}
+            className="min-h-[36px] px-3 rounded-xl bg-white border border-[#0B252E]/12 hover:border-[#0B8E9A] text-xs font-bold text-[#0B252E] transition-colors cursor-pointer whitespace-nowrap"
+          >
+            Ver todos
+          </button>
+        )}
       </div>
 
       {/* Visual-First Product Grid */}

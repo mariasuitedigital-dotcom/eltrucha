@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Bike,
+  MapPin,
   QrCode,
 } from 'lucide-react';
 import { IMAGES } from '../data/menuData';
@@ -30,8 +31,10 @@ export const EntryPortalScreen: React.FC<EntryPortalScreenProps> = ({
   onLogoTap,
 }) => {
   const {
+    branches,
+    activeBranch,
+    selectBranch,
     tables,
-    settings,
     enterDeliveryMode,
     enterTableMode,
   } = useRestaurant();
@@ -235,19 +238,41 @@ export const EntryPortalScreen: React.FC<EntryPortalScreenProps> = ({
             </motion.div>
 
             {/* Centerpiece Mode Selection — Strictly Viewport-Fitted */}
-            <div className="flex-1 min-h-0 flex flex-col justify-center py-3 sm:py-5">
+            <div className="flex-1 min-h-0 flex flex-col justify-center py-2.5 sm:py-4">
               <motion.div
                 initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.75, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-                className="shrink-0 text-center max-w-xl mx-auto mb-3.5 sm:mb-6"
+                className="shrink-0 text-center max-w-xl mx-auto mb-3 sm:mb-5"
               >
                 <p className="text-[11px] font-semibold tracking-[0.2em] text-[#7CE4EE] uppercase">
                   Bienvenido
                 </p>
-                <h2 className="mt-1 font-display text-2xl sm:text-4xl lg:text-[2.75rem] font-extrabold tracking-tight text-balance leading-[1.08]">
+                <h2 className="mt-1 font-display text-2xl sm:text-4xl lg:text-[2.65rem] font-extrabold tracking-tight text-balance leading-[1.08]">
                   ¿Cómo deseas pedir hoy?
                 </h2>
+
+                {/* Compact 2-Branch Selector Pill Bar */}
+                <div className="mt-3 inline-flex items-center p-1 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15">
+                  {branches.map((branch) => {
+                    const selected = branch.id === activeBranch.id;
+                    return (
+                      <button
+                        key={branch.id}
+                        type="button"
+                        onClick={() => selectBranch(branch.id)}
+                        className={`min-h-[38px] px-3.5 sm:px-4 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
+                          selected
+                            ? 'bg-[#0B8E9A] text-white shadow-md shadow-[#0B8E9A]/40'
+                            : 'text-white/75 hover:text-white'
+                        }`}
+                      >
+                        <MapPin className={`w-3.5 h-3.5 ${selected ? 'text-[#FDE047]' : 'text-white/60'}`} />
+                        <span>{branch.name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </motion.div>
 
               {/* 2 Animated Photo Cards: 50/50 vertical split on mobile, side-by-side centered on desktop */}
@@ -260,7 +285,7 @@ export const EntryPortalScreen: React.FC<EntryPortalScreenProps> = ({
                   transition={{ duration: 0.8, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
                   whileHover={{ y: -5, scale: 1.015 }}
                   whileTap={{ scale: 0.985 }}
-                  onClick={enterDeliveryMode}
+                  onClick={() => enterDeliveryMode(activeBranch.id)}
                   className="group relative h-full w-full rounded-[1.75rem] sm:rounded-[2rem] overflow-hidden text-left border-2 border-white/15 hover:border-[#E85231] shadow-[0_20px_50px_rgba(0,0,0,0.48)] flex flex-col justify-between p-4 sm:p-7 cursor-pointer transition-colors"
                 >
                   <DishImage
@@ -281,7 +306,7 @@ export const EntryPortalScreen: React.FC<EntryPortalScreenProps> = ({
 
                   <div className="relative z-10">
                     <p className="text-[11px] sm:text-xs font-bold tracking-wider text-[#FDE047] uppercase">
-                      A tu puerta en Huancayo
+                      Desde {activeBranch.name}
                     </p>
                     <h3 className="font-display text-2xl sm:text-4xl font-extrabold text-white mt-0.5 leading-none">
                       Delivery
@@ -321,13 +346,13 @@ export const EntryPortalScreen: React.FC<EntryPortalScreenProps> = ({
 
                   <div className="relative z-10">
                     <p className="text-[11px] sm:text-xs font-bold tracking-wider text-[#7CE4EE] uppercase">
-                      En nuestro local
+                      En {activeBranch.name}
                     </p>
                     <h3 className="font-display text-2xl sm:text-4xl font-extrabold text-white mt-0.5 leading-none">
                       Mesa QR
                     </h3>
                     <p className="text-xs sm:text-sm text-white/85 mt-1.5 font-medium">
-                      {settings.tableOrderingMode === 'direct_kitchen'
+                      {activeBranch.tableOrderingMode === 'direct_kitchen'
                         ? 'Elige tu mesa y pide al instante'
                         : 'Carta digital con fotos y precios'}
                     </p>
@@ -336,15 +361,6 @@ export const EntryPortalScreen: React.FC<EntryPortalScreenProps> = ({
               </div>
             </div>
 
-            {/* Subtle Footer Hint */}
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.7, delay: 0.65 }}
-              className="shrink-0 text-center text-[11px] sm:text-xs text-white/55 truncate pb-safe"
-            >
-              Elige una opción para abrir la carta · {settings.address}
-            </motion.p>
           </motion.div>
         )}
 
@@ -368,16 +384,36 @@ export const EntryPortalScreen: React.FC<EntryPortalScreenProps> = ({
             </button>
 
             <div className="rounded-3xl bg-[#062129]/85 backdrop-blur-xl border border-white/15 p-5 sm:p-7 shadow-2xl">
-              <div>
-                <p className="text-[11px] font-bold tracking-wider text-[#7CE4EE] uppercase">
-                  En nuestro local
-                </p>
-                <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white mt-0.5">
-                  ¿En qué mesa estás?
-                </h2>
-                <p className="text-xs sm:text-sm text-white/70 mt-1">
-                  Toca el número de tu mesa para abrir la carta.
-                </p>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <p className="text-[11px] font-bold tracking-wider text-[#7CE4EE] uppercase">
+                    {activeBranch.name} · {activeBranch.zone}
+                  </p>
+                  <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white mt-0.5">
+                    ¿En qué mesa estás?
+                  </h2>
+                  <p className="text-xs sm:text-sm text-white/70 mt-1">
+                    Toca el número de tu mesa para abrir la carta.
+                  </p>
+                </div>
+
+                <div className="inline-flex self-start p-1 rounded-xl bg-white/10 border border-white/10">
+                  {branches.map((branch) => {
+                    const selected = branch.id === activeBranch.id;
+                    return (
+                      <button
+                        key={branch.id}
+                        type="button"
+                        onClick={() => selectBranch(branch.id)}
+                        className={`min-h-[34px] px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                          selected ? 'bg-[#0B8E9A] text-white' : 'text-white/70 hover:text-white'
+                        }`}
+                      >
+                        {branch.shortName}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               <div className="mt-5 grid grid-cols-3 sm:grid-cols-4 gap-2.5 sm:gap-3">
@@ -390,7 +426,7 @@ export const EntryPortalScreen: React.FC<EntryPortalScreenProps> = ({
                     transition={{ duration: 0.22, delay: idx * 0.02 }}
                     whileHover={{ y: -2 }}
                     whileTap={{ scale: 0.96 }}
-                    onClick={() => enterTableMode(t.tableNumber)}
+                    onClick={() => enterTableMode(t.tableNumber, activeBranch.id)}
                     className="min-h-[64px] sm:min-h-[72px] rounded-2xl p-3 bg-white/8 hover:bg-[#0B8E9A]/35 border border-white/15 hover:border-[#0B8E9A] text-white transition-colors cursor-pointer flex flex-col items-center justify-center text-center"
                   >
                     <span className="text-[10px] font-semibold uppercase tracking-wider text-[#7CE4EE]">

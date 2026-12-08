@@ -21,6 +21,7 @@ const PAYMENT_OPTIONS: { id: PaymentMethod; label: string }[] = [
 
 export const WaiterView: React.FC = () => {
   const {
+    activeBranch,
     orders,
     tables,
     updateOrderStatus,
@@ -63,7 +64,9 @@ export const WaiterView: React.FC = () => {
       {/* Compact Header Summary */}
       <div className="flex items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold text-[#0B8E9A]">Salón en vivo</p>
+          <p className="text-xs font-semibold text-[#0B8E9A]">
+            Salón en vivo · {activeBranch.name}
+          </p>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0B252E]">
             Alertas de Mozo
           </h1>

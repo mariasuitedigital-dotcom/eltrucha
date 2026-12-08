@@ -7,6 +7,7 @@ import {
   ChefHat,
   Home,
   LogOut,
+  MapPin,
   Package,
   ShoppingBag,
   UtensilsCrossed,
@@ -44,6 +45,9 @@ const WAITER_NAV: { id: AppView; label: string; icon: React.ComponentType<{ clas
 
 const AppShell: React.FC = () => {
   const {
+    branches,
+    activeBranch,
+    selectBranch,
     profile,
     logoutStaff,
     view,
@@ -100,9 +104,9 @@ const AppShell: React.FC = () => {
     profile === 'admin'
       ? 'El Trucha · Admin'
       : profile === 'kitchen'
-      ? 'El Trucha · Cocina'
+      ? `Cocina · ${activeBranch.shortName}`
       : profile === 'waiter'
-      ? 'El Trucha · Mozo'
+      ? `Mozo · ${activeBranch.shortName}`
       : 'El Trucha';
 
   // Full-screen cinematic entry portal gates access until Delivery or Mesa QR is selected
@@ -155,7 +159,9 @@ const AppShell: React.FC = () => {
                 onClick={() => setView('catalog')}
                 className="py-1 border-b-2 border-[#0B8E9A] text-[#0B252E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                {session.mode === 'delivery' ? 'Carta Delivery' : `Carta Mesa ${session.tableNumber}`}
+                {session.mode === 'delivery'
+                  ? `Delivery · ${activeBranch.shortName}`
+                  : `${activeBranch.shortName} · Mesa ${session.tableNumber}`}
               </button>
             </nav>
           ) : (
@@ -228,6 +234,28 @@ const AppShell: React.FC = () => {
               </>
             ) : (
               <>
+                {profile === 'admin' && (
+                  <div className="hidden lg:inline-flex items-center p-1 rounded-xl bg-[#EBF3F5] border border-[#0B252E]/10">
+                    {branches.map((branch) => {
+                      const active = branch.id === activeBranch.id;
+                      return (
+                        <button
+                          key={branch.id}
+                          type="button"
+                          onClick={() => selectBranch(branch.id)}
+                          className={`min-h-[34px] px-2.5 rounded-lg text-xs font-bold inline-flex items-center gap-1 transition-colors whitespace-nowrap cursor-pointer ${
+                            active
+                              ? 'bg-[#0B8E9A] text-white shadow-xs'
+                              : 'text-[#0B252E]/65 hover:text-[#0B252E]'
+                          }`}
+                        >
+                          <MapPin className="w-3 h-3" />
+                          {branch.shortName}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
                 {profile === 'waiter' && view === 'catalog' && cartCount > 0 && (
                   <button
                     type="button"
@@ -252,6 +280,33 @@ const AppShell: React.FC = () => {
         </div>
       </header>
 
+      {/* Mobile/Tablet Admin Branch Bar */}
+      {profile === 'admin' && (
+        <div className="lg:hidden bg-[#062129] text-white px-4 py-2 flex items-center justify-between gap-3">
+          <span className="text-[11px] font-semibold text-[#7CE4EE] inline-flex items-center gap-1.5">
+            <MapPin className="w-3.5 h-3.5 text-[#FDE047]" />
+            Local activo:
+          </span>
+          <div className="inline-flex p-0.5 rounded-xl bg-white/10">
+            {branches.map((branch) => {
+              const active = branch.id === activeBranch.id;
+              return (
+                <button
+                  key={branch.id}
+                  type="button"
+                  onClick={() => selectBranch(branch.id)}
+                  className={`min-h-[32px] px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                    active ? 'bg-[#0B8E9A] text-white' : 'text-white/75 hover:text-white'
+                  }`}
+                >
+                  {branch.shortName}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Main Content */}
       <main className="flex-1">
         {!isStaff && view === 'catalog' && <CatalogView onOpenCart={openCart} />}
@@ -274,7 +329,7 @@ const AppShell: React.FC = () => {
             </span>
             <span className="mx-2">·</span>
             <span>
-              {settings.address}, {settings.city}
+              {activeBranch.name} · {settings.city}
             </span>
           </div>
           <div className="flex items-center gap-3">

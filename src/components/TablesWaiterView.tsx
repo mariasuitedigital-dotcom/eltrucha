@@ -20,6 +20,7 @@ const PAYMENT_OPTIONS: { id: PaymentMethod; label: string }[] = [
 
 export const TablesWaiterView: React.FC = () => {
   const {
+    activeBranch,
     tables,
     orders,
     getTableOpenOrders,
@@ -51,9 +52,11 @@ export const TablesWaiterView: React.FC = () => {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-28 md:pb-16">
       <div className="pb-6 border-b border-[#0B252E]/10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold text-[#0B8E9A]">Salón y Caja · Atención de Mozos</p>
+          <p className="text-xs font-semibold text-[#0B8E9A]">
+            Salón y Caja · {activeBranch.name}
+          </p>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0B252E] mt-0.5">
-            Mesas y Cobro de Cuentas Abiertas
+            Mesas y Cobro · {activeBranch.shortName}
           </h1>
           <p className="text-xs sm:text-sm text-[#0B252E]/65 mt-1">
             {occupiedCount} de {tables.length} mesas ocupadas · {billRequestsCount} solicitando

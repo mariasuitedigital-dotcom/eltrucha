@@ -1,3 +1,21 @@
+export type BranchId = 'centro' | 'tambo';
+
+export interface BranchConfig {
+  id: BranchId;
+  name: string;
+  shortName: string;
+  zone: string;
+  address: string;
+  whatsappPhone: string; // e.g. 51964812345
+  yapeNumber: string; // e.g. 964 812 345
+  yapeHolder: string;
+  tableOrderingMode: TableOrderingMode;
+  deliveryFee: number;
+  freeDeliveryThreshold: number;
+  kitchenPin: string;
+  waiterPin: string;
+}
+
 export type MenuCategoryId =
   | 'ceviches'
   | 'leches'
@@ -80,6 +98,7 @@ export interface DeliveryCustomerInfo {
 
 export interface Order {
   id: string;
+  branchId: BranchId;
   code: string;
   channel: OrderChannel;
   tableNumber?: number;
@@ -110,6 +129,7 @@ export type NotificationAudience = 'all' | 'customer' | 'kitchen' | 'waiter' | '
 
 export interface AppNotification {
   id: string;
+  branchId: BranchId;
   title: string;
   message: string;
   audience: NotificationAudience;
@@ -124,17 +144,8 @@ export interface RestaurantSettings {
   businessName: string;
   slogan: string;
   city: string;
-  address: string;
-  whatsappPhone: string; // e.g. 51964812345
-  yapeNumber: string; // e.g. 964 812 345
-  yapeHolder: string;
-  tableOrderingMode: TableOrderingMode;
-  deliveryFee: number;
-  freeDeliveryThreshold: number;
   soundEnabled: boolean;
   adminPin: string;
-  kitchenPin: string;
-  waiterPin: string;
 }
 
 export type UserProfile = 'customer' | 'kitchen' | 'waiter' | 'admin';
@@ -142,6 +153,7 @@ export type UserProfile = 'customer' | 'kitchen' | 'waiter' | 'admin';
 export type AppView = 'portal' | 'catalog' | 'kitchen' | 'waiter' | 'tables' | 'admin' | 'reports';
 
 export interface ActiveCustomerSession {
+  branchId: BranchId;
   mode: 'delivery' | 'table';
   tableNumber: number;
   activeOrderIds: string[];

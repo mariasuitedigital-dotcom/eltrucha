@@ -24,7 +24,7 @@ interface CartDrawerProps {
   initialTab?: 'cart' | 'tab';
 }
 
-function buildWhatsAppMessage(order: Order, yapeNumber: string): string {
+function buildWhatsAppMessage(order: Order, yapeNumber: string, branchName: string): string {
   const itemsText = order.items
     .map(
       (i) =>
@@ -36,6 +36,7 @@ function buildWhatsAppMessage(order: Order, yapeNumber: string): string {
 
   const lines = [
     `Hola *Cevichería El Trucha* 🐟🍋`,
+    `🏪 *Local:* ${branchName}`,
     `Quiero confirmar mi pedido *Delivery #${order.code}*:`,
     '',
     itemsText,
@@ -64,8 +65,8 @@ function buildWhatsAppMessage(order: Order, yapeNumber: string): string {
 
 export const CartDrawer: React.FC<CartDrawerProps> = ({ open, onClose, initialTab = 'cart' }) => {
   const {
+    activeBranch,
     session,
-    settings,
     cart,
     cartSubtotal,
     updateCartQty,
@@ -100,8 +101,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ open, onClose, initialTa
 
   const isDelivery = session.mode === 'delivery';
   const deliveryFee =
-    isDelivery && cartSubtotal > 0 && cartSubtotal < settings.freeDeliveryThreshold
-      ? settings.deliveryFee
+    isDelivery && cartSubtotal > 0 && cartSubtotal < activeBranch.freeDeliveryThreshold
+      ? activeBranch.deliveryFee
       : 0;
   const grandTotal = cartSubtotal + deliveryFee;
 
@@ -121,7 +122,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ open, onClose, initialTa
   );
 
   const handleCopyYape = async () => {
-    const cleanNum = settings.yapeNumber.replace(/\s+/g, '');
+    const cleanNum = activeBranch.yapeNumber.replace(/\s+/g, '');
     try {
       await navigator.clipboard.writeText(cleanNum);
     } catch {
@@ -171,9 +172,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ open, onClose, initialTa
     }
   };
 
-  const wspMessage = confirmedOrder ? buildWhatsAppMessage(confirmedOrder, settings.yapeNumber) : '';
+  const wspMessage = confirmedOrder
+    ? buildWhatsAppMessage(confirmedOrder, activeBranch.yapeNumber, activeBranch.name)
+    : '';
   const wspUrl = confirmedOrder
-    ? `https://wa.me/${settings.whatsappPhone.replace(/\D/g, '')}?text=${encodeURIComponent(
+    ? `https://wa.me/${activeBranch.whatsappPhone.replace(/\D/g, '')}?text=${encodeURIComponent(
         wspMessage
       )}`
     : '#';
@@ -201,7 +204,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ open, onClose, initialTa
             <div className="p-5 border-b border-[#0B252E]/10 flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-xs font-semibold text-[#0B8E9A]">
-                  {isDelivery ? 'Pedido Delivery · Huancayo' : `Mesa ${session.tableNumber} · Cuenta Abierta`}
+                  {isDelivery
+                    ? `Delivery · ${activeBranch.name}`
+                    : `${activeBranch.shortName} · Mesa ${session.tableNumber}`}
                 </p>
                 <h2 className="font-display text-xl font-bold text-[#0B252E] truncate">
                   {confirmedOrder && isDelivery ? `Pedido #${confirmedOrder.code}` : 'Tu Canasta'}
@@ -586,10 +591,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ open, onClose, initialTa
                           <div className="flex items-center justify-between gap-2">
                             <div>
                               <p className="text-[11px] text-white/80 font-medium">
-                                Yapea a {settings.yapeHolder}
+                                Yapea a {activeBranch.yapeHolder}
                               </p>
                               <p className="font-mono text-xl font-bold tracking-wide mt-0.5 tabular-nums">
-                                {settings.yapeNumber}
+                                {activeBranch.yapeNumber}
                               </p>
                             </div>
                             <button

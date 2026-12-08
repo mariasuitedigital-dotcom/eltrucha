@@ -1,20 +1,38 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowUpRight,
   BarChart3,
   Download,
+  Store,
   TrendingUp,
 } from 'lucide-react';
 import { MENU_CATEGORIES } from '../data/menuData';
 import { STATUS_LABELS, useRestaurant } from '../store/RestaurantContext';
+import { BranchId } from '../types';
+
+type ReportScope = 'all' | BranchId;
 
 export const ReportsView: React.FC = () => {
-  const { orders, menu, setView } = useRestaurant();
+  const { branches, allOrders, menu, getBranchMenu, selectBranch, setView } = useRestaurant();
+  const [scope, setScope] = useState<ReportScope>('all');
+
+  const branchNameMap = useMemo(() => {
+    const map: Record<string, string> = {};
+    branches.forEach((b) => {
+      map[b.id] = b.shortName;
+    });
+    return map;
+  }, [branches]);
+
+  const scopedOrders = useMemo(
+    () => (scope === 'all' ? allOrders : allOrders.filter((o) => o.branchId === scope)),
+    [allOrders, scope]
+  );
 
   const metrics = useMemo(() => {
-    const paidOrders = orders.filter((o) => o.status === 'paid');
-    const openOrders = orders.filter((o) => o.status !== 'paid' && o.status !== 'cancelled');
+    const paidOrders = scopedOrders.filter((o) => o.status === 'paid');
+    const openOrders = scopedOrders.filter((o) => o.status !== 'paid' && o.status !== 'cancelled');
 
     const totalRevenue = paidOrders.reduce((s, o) => s + o.total, 0);
     const pendingRevenue = openOrders.reduce((s, o) => s + o.total, 0);
@@ -43,7 +61,7 @@ export const ReportsView: React.FC = () => {
     const dishMap = new Map<string, { name: string; qty: number; revenue: number }>();
     const catMap = new Map<string, number>();
 
-    orders
+    scopedOrders
       .filter((o) => o.status !== 'cancelled')
       .forEach((ord) => {
         ord.items.forEach((item) => {
@@ -80,8 +98,39 @@ export const ReportsView: React.FC = () => {
 
     const maxCatAmount = Math.max(1, ...categorySales.map((c) => c.amount));
 
-    const lowStockItems = menu
-      .filter((m) => m.stock <= m.lowStockThreshold)
+    // Per-branch comparison stats (always computed from allOrders)
+    const branchBreakdown = branches.map((b) => {
+      const bOrders = allOrders.filter((o) => o.branchId === b.id);
+      const bPaid = bOrders.filter((o) => o.status === 'paid');
+      const bOpen = bOrders.filter((o) => o.status !== 'paid' && o.status !== 'cancelled');
+      const paidRev = bPaid.reduce((s, o) => s + o.total, 0);
+      const openRev = bOpen.reduce((s, o) => s + o.total, 0);
+      return {
+        branch: b,
+        paidRev,
+        openRev,
+        paidCount: bPaid.length,
+        openCount: bOpen.length,
+      };
+    });
+    const combinedPaidRev = Math.max(
+      1,
+      branchBreakdown.reduce((s, b) => s + b.paidRev, 0)
+    );
+
+    // Low stock watchlist across selected scope
+    const targetBranches =
+      scope === 'all' ? branches : branches.filter((b) => b.id === scope);
+    const lowStockItems = targetBranches
+      .flatMap((b) =>
+        getBranchMenu(b.id)
+          .filter((m) => m.stock <= m.lowStockThreshold)
+          .map((m) => ({
+            ...m,
+            branchId: b.id,
+            branchShortName: b.shortName,
+          }))
+      )
       .sort((a, b) => a.stock - b.stock);
 
     return {
@@ -96,14 +145,33 @@ export const ReportsView: React.FC = () => {
       topDishes,
       categorySales,
       maxCatAmount,
+      branchBreakdown,
+      combinedPaidRev,
       lowStockItems,
     };
-  }, [menu, orders]);
+  }, [allOrders, branches, getBranchMenu, menu, scope, scopedOrders]);
+
+  const activeScopeLabel =
+    scope === 'all'
+      ? 'Consolidado (2 Locales)'
+      : branches.find((b) => b.id === scope)?.name || scope;
 
   const handleExportCSV = () => {
-    const header = ['Codigo', 'Canal', 'Mesa', 'Estado', 'Pago', 'Subtotal', 'Delivery', 'Total', 'Fecha'];
-    const rows = orders.map((o) => [
+    const header = [
+      'Codigo',
+      'Local',
+      'Canal',
+      'Mesa',
+      'Estado',
+      'Pago',
+      'Subtotal',
+      'Delivery',
+      'Total',
+      'Fecha',
+    ];
+    const rows = scopedOrders.map((o) => [
       o.code,
+      branchNameMap[o.branchId] || o.branchId,
       o.channel === 'delivery' ? 'Delivery' : 'Salon',
       o.tableNumber ? `Mesa ${o.tableNumber}` : '-',
       STATUS_LABELS[o.status],
@@ -118,32 +186,74 @@ export const ReportsView: React.FC = () => {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `reporte-ventas-el-trucha-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `reporte-el-trucha-${scope}-${new Date().toISOString().slice(0, 10)}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   };
 
+  const handleGoRestock = (branchId?: BranchId) => {
+    if (branchId) {
+      selectBranch(branchId);
+    } else if (scope !== 'all') {
+      selectBranch(scope);
+    }
+    setView('admin');
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-28 md:pb-16">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#0B252E]/10">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-[#0B252E]/10">
         <div>
-          <p className="text-xs font-semibold text-[#0B8E9A]">Control de Gestión Diaria</p>
+          <p className="text-xs font-semibold text-[#0B8E9A]">
+            Control de Gestión Diaria · {activeScopeLabel}
+          </p>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0B252E] mt-0.5">
             Reportes de Ventas y Stock
           </h1>
           <p className="text-xs sm:text-sm text-[#0B252E]/65 mt-1">
-            Resumen actualizado al instante con cada pedido de Delivery y Salón.
+            Compara ambos locales en vivo o filtra las ventas y stock de una sola sede.
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={handleExportCSV}
-          className="min-h-[42px] px-4 rounded-xl bg-[#0B252E] hover:bg-[#0D3D4A] text-white text-xs font-bold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-        >
-          <Download className="w-4 h-4 text-[#FDE047]" />
-          Exportar CSV del día
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          {/* 3-Way Scope Switcher */}
+          <div className="inline-flex items-center p-1 rounded-xl bg-[#0B252E]/6 border border-[#0B252E]/10">
+            <button
+              type="button"
+              onClick={() => setScope('all')}
+              className={`px-3 py-2 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+                scope === 'all'
+                  ? 'bg-[#0B252E] text-white shadow-xs'
+                  : 'text-[#0B252E]/70 hover:text-[#0B252E]'
+              }`}
+            >
+              Todos (2 Locales)
+            </button>
+            {branches.map((b) => (
+              <button
+                key={b.id}
+                type="button"
+                onClick={() => setScope(b.id)}
+                className={`px-3 py-2 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+                  scope === b.id
+                    ? 'bg-[#0B252E] text-white shadow-xs'
+                    : 'text-[#0B252E]/70 hover:text-[#0B252E]'
+                }`}
+              >
+                {b.name}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={handleExportCSV}
+            className="min-h-[40px] px-4 rounded-xl bg-[#0B252E] hover:bg-[#0D3D4A] text-white text-xs font-bold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Download className="w-4 h-4 text-[#FDE047]" />
+            Exportar CSV
+          </button>
+        </div>
       </div>
 
       {/* 4 KPI Summary Cards */}
@@ -188,6 +298,67 @@ export const ReportsView: React.FC = () => {
           </p>
         </div>
       </div>
+
+      {/* Branch-vs-Branch Comparison (Visible in Consolidated Mode) */}
+      {scope === 'all' && (
+        <section className="mt-6 rounded-2xl bg-white border border-[#0B252E]/10 p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 className="font-display text-lg font-bold text-[#0B252E] flex items-center gap-2">
+              <Store className="w-5 h-5 text-[#0B8E9A]" />
+              Comparativa por Local (Hoy)
+            </h2>
+            <span className="text-xs text-[#0B252E]/55">
+              Toca un local para abrir su reporte individual
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {metrics.branchBreakdown.map((item, idx) => {
+              const sharePct = Math.round((item.paidRev / metrics.combinedPaidRev) * 100);
+              const barColor = idx === 0 ? 'bg-[#0B8E9A]' : 'bg-[#E85231]';
+              return (
+                <button
+                  key={item.branch.id}
+                  type="button"
+                  onClick={() => setScope(item.branch.id)}
+                  className="text-left rounded-xl border border-[#0B252E]/10 bg-[#F6FAFB]/70 hover:bg-[#F6FAFB] hover:border-[#0B8E9A]/40 p-4 transition-all cursor-pointer group"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="font-display font-bold text-base text-[#0B252E] group-hover:text-[#0B8E9A] transition-colors">
+                        {item.branch.name}
+                      </p>
+                      <p className="text-xs text-[#0B252E]/55">{item.branch.address}</p>
+                    </div>
+                    <span className="font-mono text-xs font-bold text-[#0B252E]/70 tabular-nums">
+                      {sharePct}% del total
+                    </span>
+                  </div>
+
+                  <div className="mt-3 flex items-baseline justify-between gap-2">
+                    <p className="font-mono text-2xl font-bold text-[#0B252E] tabular-nums">
+                      S/ {item.paidRev.toFixed(2)}
+                    </p>
+                    <p className="text-xs text-[#0B252E]/65 tabular-nums">
+                      {item.paidCount} cerradas ·{' '}
+                      <span className="font-semibold text-[#0B8E9A]">
+                        S/ {item.openRev.toFixed(2)} abiertas ({item.openCount})
+                      </span>
+                    </p>
+                  </div>
+
+                  <div className="mt-3 h-2.5 w-full rounded-full bg-[#0B252E]/8 overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-all duration-500 ${barColor}`}
+                      style={{ width: `${Math.max(6, sharePct)}%` }}
+                    />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Analytics Row */}
       <div className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -242,7 +413,10 @@ export const ReportsView: React.FC = () => {
             </h2>
             <div className="divide-y divide-[#0B252E]/8">
               {metrics.topDishes.map((dish, idx) => (
-                <div key={dish.name} className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
+                <div
+                  key={dish.name}
+                  className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
+                >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span className="font-mono text-xs font-bold text-[#0B8E9A] w-5">
                       0{idx + 1}
@@ -270,7 +444,7 @@ export const ReportsView: React.FC = () => {
               </h2>
               <button
                 type="button"
-                onClick={() => setView('admin')}
+                onClick={() => handleGoRestock()}
                 className="text-xs font-bold text-[#0B8E9A] hover:underline inline-flex items-center gap-1 cursor-pointer"
               >
                 Reponer
@@ -283,20 +457,29 @@ export const ReportsView: React.FC = () => {
               </p>
             ) : (
               <div className="space-y-2">
-                {metrics.lowStockItems.slice(0, 5).map((item) => (
-                  <div
-                    key={item.id}
-                    className="flex items-center justify-between text-xs py-1.5 border-b border-[#0B252E]/6 last:border-0"
+                {metrics.lowStockItems.slice(0, 6).map((item) => (
+                  <button
+                    key={`${item.branchId}-${item.id}`}
+                    type="button"
+                    onClick={() => handleGoRestock(item.branchId)}
+                    className="w-full text-left flex items-center justify-between gap-2 text-xs py-1.5 border-b border-[#0B252E]/6 last:border-0 hover:text-[#0B8E9A] transition-colors cursor-pointer"
                   >
-                    <span className="font-semibold text-[#0B252E]">{item.name}</span>
+                    <span className="font-semibold text-[#0B252E] truncate">
+                      {item.name}
+                      {scope === 'all' && (
+                        <span className="ml-1.5 text-[11px] font-medium text-[#0B8E9A]">
+                          · {item.branchShortName}
+                        </span>
+                      )}
+                    </span>
                     <span
-                      className={`font-mono font-bold tabular-nums ${
+                      className={`font-mono font-bold tabular-nums shrink-0 ${
                         item.stock === 0 ? 'text-[#D93E1E]' : 'text-[#D97706]'
                       }`}
                     >
                       {item.stock === 0 ? 'AGOTADO' : `${item.stock} disp.`}
                     </span>
-                  </div>
+                  </button>
                 ))}
               </div>
             )}
@@ -306,16 +489,20 @@ export const ReportsView: React.FC = () => {
 
       {/* Daily Orders Ledger Table */}
       <section className="mt-6 rounded-2xl bg-white border border-[#0B252E]/10 overflow-hidden">
-        <div className="p-5 border-b border-[#0B252E]/8">
+        <div className="p-5 border-b border-[#0B252E]/8 flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-display text-lg font-bold text-[#0B252E]">
             Registro Completo de Pedidos de Hoy
           </h2>
+          <span className="text-xs font-semibold text-[#0B252E]/55">
+            {scopedOrders.length} pedidos · {activeScopeLabel}
+          </span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
               <tr className="bg-[#F6FAFB] text-[#0B252E]/60 border-b border-[#0B252E]/10">
                 <th className="py-3 px-4 font-semibold">Código</th>
+                <th className="py-3 px-4 font-semibold">Local</th>
                 <th className="py-3 px-4 font-semibold">Canal / Cliente</th>
                 <th className="py-3 px-4 font-semibold">Detalle</th>
                 <th className="py-3 px-4 font-semibold">Estado</th>
@@ -324,10 +511,13 @@ export const ReportsView: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#0B252E]/8">
-              {orders.map((ord) => (
+              {scopedOrders.map((ord) => (
                 <tr key={ord.id} className="hover:bg-[#F6FAFB]/60">
                   <td className="py-3.5 px-4 font-mono font-bold text-[#0B8E9A] whitespace-nowrap">
                     #{ord.code}
+                  </td>
+                  <td className="py-3.5 px-4 text-xs font-bold text-[#0B252E] whitespace-nowrap">
+                    {branchNameMap[ord.branchId] || ord.branchId}
                   </td>
                   <td className="py-3.5 px-4">
                     <p className="font-semibold text-[#0B252E]">
@@ -363,3 +553,4 @@ export const ReportsView: React.FC = () => {
     </div>
   );
 };
+

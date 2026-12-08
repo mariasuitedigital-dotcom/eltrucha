@@ -22,6 +22,7 @@ function formatElapsed(iso: string, nowMs: number) {
 
 export const KitchenView: React.FC = () => {
   const {
+    activeBranch,
     orders,
     settings,
     updateOrderStatus,
@@ -194,9 +195,11 @@ export const KitchenView: React.FC = () => {
       {/* Header Toolbar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#0B252E]/10">
         <div>
-          <p className="text-xs font-semibold text-[#0B8E9A]">Pantalla de Cocina (KDS)</p>
+          <p className="text-xs font-semibold text-[#0B8E9A]">
+            Pantalla de Cocina (KDS) · {activeBranch.name}
+          </p>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0B252E] mt-0.5">
-            Comandas en Tiempo Real
+            Comandas · {activeBranch.shortName}
           </h1>
           <p className="text-xs sm:text-sm text-[#0B252E]/65 mt-1">
             {pendingOrders.length} en cola · {preparingOrders.length} preparando ·{' '}
