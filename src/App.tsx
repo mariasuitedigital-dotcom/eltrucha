@@ -199,19 +199,21 @@ const AppShell: React.FC = () => {
 
           {/* Zone 3: Contextual Primary Actions (No visible Admin button) */}
           <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => setNotifOpen(true)}
-              aria-label="Notificaciones"
-              className="relative min-h-[42px] min-w-[42px] rounded-xl flex items-center justify-center text-[#0B252E]/75 hover:bg-[#F2F7F8] transition-colors cursor-pointer"
-            >
-              <Bell className="w-5 h-5" />
-              {unreadCount > 0 && (
-                <span className="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#E85231] text-white font-mono text-[10px] font-bold flex items-center justify-center tabular-nums">
-                  {unreadCount > 9 ? '9+' : unreadCount}
-                </span>
-              )}
-            </button>
+            {isStaff && (
+              <button
+                type="button"
+                onClick={() => setNotifOpen(true)}
+                aria-label="Notificaciones"
+                className="relative min-h-[42px] min-w-[42px] rounded-xl flex items-center justify-center text-[#0B252E]/75 hover:bg-[#F2F7F8] transition-colors cursor-pointer"
+              >
+                <Bell className="w-5 h-5" />
+                {unreadCount > 0 && (
+                  <span className="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#E85231] text-white font-mono text-[10px] font-bold flex items-center justify-center tabular-nums">
+                    {unreadCount > 9 ? '9+' : unreadCount}
+                  </span>
+                )}
+              </button>
+            )}
 
             {!isStaff ? (
               <>
@@ -268,7 +270,10 @@ const AppShell: React.FC = () => {
                 )}
                 <button
                   type="button"
-                  onClick={logoutStaff}
+                  onClick={() => {
+                    setNotifOpen(false);
+                    logoutStaff();
+                  }}
                   className="min-h-[42px] px-4 rounded-xl bg-[#0B252E] hover:bg-[#0D3D4A] text-white text-xs font-bold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <LogOut className="w-4 h-4 text-[#FDE047]" />
@@ -424,7 +429,10 @@ const AppShell: React.FC = () => {
 
             <button
               type="button"
-              onClick={logoutStaff}
+              onClick={() => {
+                setNotifOpen(false);
+                logoutStaff();
+              }}
               className="min-h-[48px] flex flex-col items-center justify-center gap-1 text-[#D93E1E] cursor-pointer"
             >
               <LogOut className="w-5 h-5" />
@@ -434,10 +442,10 @@ const AppShell: React.FC = () => {
         )}
       </nav>
 
-      {/* Modals, Drawers & Live Alerts */}
-      <LiveToastBanner />
+      {/* Modals, Drawers & Live Alerts (Notifications restricted strictly to Staff profiles) */}
+      {isStaff && <LiveToastBanner />}
       <OfflineIndicator />
-      <NotificationDrawer open={notifOpen} onClose={() => setNotifOpen(false)} />
+      {isStaff && <NotificationDrawer open={notifOpen} onClose={() => setNotifOpen(false)} />}
       <CartDrawer
         open={cartOpen}
         onClose={() => setCartOpen(false)}

@@ -219,6 +219,8 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
   const channelRef = useRef<BroadcastChannel | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+  const profileRef = useRef<UserProfile>(profile);
+  profileRef.current = profile;
 
   const activeBranch = useMemo(
     () => state.branches.find((b) => b.id === activeBranchId) || state.branches[0],
@@ -324,15 +326,16 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       newToast?: AppNotification,
       chime?: 'new_order' | 'status' | 'bill'
     ) => {
+      const isStaffActive = profileRef.current !== 'customer';
       setState((prev) => {
         const next = updater(prev);
         persistAndBroadcast(next);
-        if (chime && next.settings.soundEnabled) {
+        if (isStaffActive && chime && next.settings.soundEnabled) {
           playChime(chime);
         }
         return next;
       });
-      if (newToast) {
+      if (isStaffActive && newToast) {
         showToast(newToast);
       }
     },
@@ -394,9 +397,10 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   );
 
   const logoutStaff = useCallback(() => {
+    dismissToast();
     setProfile('customer');
     setView('portal');
-  }, []);
+  }, [dismissToast]);
 
   const enterDeliveryMode = useCallback((branchId?: BranchId) => {
     const targetBranch = branchId || activeBranchId;

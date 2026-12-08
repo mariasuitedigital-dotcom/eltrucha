@@ -29,7 +29,9 @@ function getNotifIcon(type: AppNotification['type']) {
 }
 
 export const LiveToastBanner: React.FC = () => {
-  const { activeToast, dismissToast } = useRestaurant();
+  const { profile, activeToast, dismissToast } = useRestaurant();
+
+  if (profile === 'customer') return null;
 
   return (
     <div className="fixed top-16 md:top-20 right-4 left-4 md:left-auto md:w-[380px] z-50 pointer-events-none">
@@ -73,6 +75,8 @@ interface NotificationDrawerProps {
 export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({ open, onClose }) => {
   const { profile, notifications, unreadCount, markAllNotificationsRead, markNotificationRead, setView } =
     useRestaurant();
+
+  if (profile === 'customer') return null;
 
   return (
     <AnimatePresence>
