@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-ocean-950: #062129;
+  --color-ocean-900: #0B252E;
+  --color-ocean-800: #0D3D4A;
+  --color-ocean-600: #0B8E9A;
+  --color-ocean-500: #11A3B0;
+  --color-ocean-100: #E3F6F8;
+
+  --color-rocoto-600: #D93E1E;
+  --color-rocoto-500: #E85231;
+  --color-aji-500: #F59E0B;
+  --color-limon-500: #76B900;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Subtle Huancayo coastal-Andean wave pattern for structural dividers */
+.andean-stripe {
+  background-image: repeating-linear-gradient(
+    90deg,
+    #0B8E9A 0px,
+    #0B8E9A 18px,
+    #F59E0B 18px,
+    #F59E0B 30px,
+    #E85231 30px,
+    #E85231 44px,
+    #76B900 44px,
+    #76B900 54px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

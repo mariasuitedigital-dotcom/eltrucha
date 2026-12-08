@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>El Trucha — Cevichería Huancayo</title>
+    <meta
+      name="description"
+      content="Catálogo virtual PWA nativo de Cevichería El Trucha en Huancayo: pedidos por Delivery con Yape y WhatsApp, Carta QR y pedidos en mesa directo a cocina, vista de cocina KDS, stock en tiempo real y reportes diarios."
+    />
+    <meta property="og:title" content="El Trucha — Cevichería Huancayo" />
+    <meta
+      property="og:description"
+      content="Río y Mar en tu Paladar. Pide Delivery con Yape o escanea el QR de tu mesa en Huancayo."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- PWA & Mobile Native Meta -->
+    <meta name="theme-color" content="#04141A" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="El Trucha" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" href="/pwa-192x192.png" />
+    <script>
+      window.__deferredPWAInstallPrompt = null;
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        window.__deferredPWAInstallPrompt = e;
+        window.dispatchEvent(new CustomEvent('pwa-prompt-ready'));
+      });
+    </script>
+
+    <!-- Typography: Bricolage Grotesque (Display), Plus Jakarta Sans (Body), JetBrains Mono (Numbers/KDS) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#F6FAFB] text-[#0B252E] antialiased selection:bg-[#0B8E9A]/20 selection:text-[#0B252E]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

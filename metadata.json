@@ -1,0 +1,6 @@
+{
+  "name": "El Trucha — Cevichería Huancayo",
+  "description": "Catálogo virtual PWA nativo de Cevichería El Trucha en Huancayo: pedidos por Delivery con Yape y WhatsApp, Carta QR y pedidos en mesa directo a cocina, vista de cocina KDS, stock en tiempo real y reportes diarios.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
