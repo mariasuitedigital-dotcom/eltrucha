@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
@@ -23,6 +24,11 @@
     font-family: var(--font-sans);
     scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
   }
 
   h1, h2, h3, .font-display {
@@ -62,6 +68,191 @@
   );
 }
 
+/* =========================================================================
+   DEEP OCEAN DARK MODE — Unified surfaces, ink & borders for App & Modals
+   ========================================================================= */
+html.dark :is(.app-shell, .app-modal) {
+  color: #ECF7F9;
+}
+
+html.dark .app-shell.bg-\[\#F6FAFB\],
+html.dark :is(.app-shell, .app-modal) .bg-\[\#F6FAFB\] {
+  background-color: #04141A;
+}
+
+html.dark :is(.app-shell, .app-modal) .bg-\[\#F6FAFB\]\/70 {
+  background-color: rgba(14, 44, 55, 0.72);
+}
+
+html.dark :is(.app-shell, .app-modal) .bg-\[\#F2F7F8\],
+html.dark :is(.app-shell, .app-modal) .bg-\[\#EBF3F5\] {
+  background-color: #0E2C37;
+}
+
+html.dark .app-modal.bg-white,
+html.dark :is(.app-shell, .app-modal) .bg-white {
+  background-color: #0A222B;
+}
+
+html.dark :is(.app-shell, .app-modal) .bg-white\/95,
+html.dark :is(.app-shell, .app-modal) .bg-white\/90 {
+  background-color: rgba(8, 28, 36, 0.94);
+}
+
+/* Keep scannable QR code quiet zone pure white for camera readability */
+html.dark :is(.app-shell, .app-modal) [data-qr-box] {
+  background-color: #FFFFFF !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+/* Soft tinted surfaces & badges */
+html.dark :is(.app-shell, .app-modal) .bg-\[\#E3F6F8\] {
+  background-color: rgba(11, 142, 154, 0.2);
+}
+
+html.dark :is(.app-shell, .app-modal) .bg-\[\#E3F6F8\]\/40,
+html.dark :is(.app-shell, .app-modal) .bg-\[\#E3F6F8\]\/60,
+html.dark :is(.app-shell, .app-modal) .bg-\[\#E3F6F8\]\/65 {
+  background-color: rgba(11, 142, 154, 0.16);
+}
+
+html.dark :is(.app-shell, .app-modal) .bg-\[\#FFF0EC\],
+html.dark :is(.app-shell, .app-modal) .bg-\[\#FFF3F0\],
+html.dark :is(.app-shell, .app-modal) .bg-\[\#FFF4F1\],
+html.dark :is(.app-shell, .app-modal) .bg-\[\#FFF5F2\],
+html.dark :is(.app-shell, .app-modal) .bg-\[\#FFF9F7\] {
+  background-color: rgba(232, 82, 49, 0.17);
+}
+
+html.dark :is(.app-shell, .app-modal) .bg-\[\#FFF8EB\] {
+  background-color: rgba(245, 158, 11, 0.16);
+}
+
+html.dark :is(.app-shell, .app-modal) .bg-\[\#0B252E\]\/6,
+html.dark :is(.app-shell, .app-modal) .bg-\[\#0B252E\]\/8 {
+  background-color: rgba(124, 228, 238, 0.09);
+}
+
+html.dark :is(.app-shell, .app-modal) .bg-\[\#0B252E\]\/10,
+html.dark :is(.app-shell, .app-modal) .bg-\[\#0B252E\]\/15 {
+  background-color: rgba(124, 228, 238, 0.16);
+}
+
+/* Primary dark buttons stand out crisply over #0A222B cards */
+html.dark :is(.app-shell, .app-modal) .bg-\[\#0B252E\] {
+  background-color: #133E4D;
+  box-shadow: inset 0 0 0 1px rgba(124, 228, 238, 0.18);
+}
+
+html.dark :is(.app-shell, .app-modal) .hover\:bg-\[\#0D3D4A\]:hover,
+html.dark :is(.app-shell, .app-modal) .hover\:bg-\[\#062129\]:hover {
+  background-color: #195164;
+}
+
+/* Ink & text hierarchy */
+html.dark .app-shell.text-\[\#0B252E\],
+html.dark .app-modal.text-\[\#0B252E\],
+html.dark :is(.app-shell, .app-modal) .text-\[\#0B252E\] {
+  color: #ECF7F9;
+}
+
+html.dark :is(.app-shell, .app-modal) .text-\[\#0B252E\]\/85,
+html.dark :is(.app-shell, .app-modal) .text-\[\#0B252E\]\/80,
+html.dark :is(.app-shell, .app-modal) .text-\[\#0B252E\]\/75,
+html.dark :is(.app-shell, .app-modal) .text-\[\#0B252E\]\/70 {
+  color: rgba(236, 247, 249, 0.84);
+}
+
+html.dark :is(.app-shell, .app-modal) .text-\[\#0B252E\]\/65,
+html.dark :is(.app-shell, .app-modal) .text-\[\#0B252E\]\/60,
+html.dark :is(.app-shell, .app-modal) .text-\[\#0B252E\]\/55,
+html.dark :is(.app-shell, .app-modal) .text-\[\#0B252E\]\/50 {
+  color: rgba(182, 217, 224, 0.76);
+}
+
+html.dark :is(.app-shell, .app-modal) .text-\[\#0B252E\]\/45,
+html.dark :is(.app-shell, .app-modal) .text-\[\#0B252E\]\/40,
+html.dark :is(.app-shell, .app-modal) .text-\[\#0B252E\]\/35,
+html.dark :is(.app-shell, .app-modal) .text-\[\#0B252E\]\/30,
+html.dark :is(.app-shell, .app-modal) .text-\[\#0B252E\]\/25 {
+  color: rgba(155, 193, 202, 0.56);
+}
+
+html.dark :is(.app-shell, .app-modal) .placeholder\:text-\[\#0B252E\]\/40::placeholder,
+html.dark :is(.app-shell, .app-modal) .placeholder\:text-\[\#0B252E\]\/45::placeholder {
+  color: rgba(155, 193, 202, 0.55);
+}
+
+/* Vibrant accessible accents on dark surfaces */
+html.dark :is(.app-shell, .app-modal) .text-\[\#0B8E9A\] {
+  color: #38D2DF;
+}
+
+html.dark :is(.app-shell, .app-modal) .text-\[\#D93E1E\] {
+  color: #FF7B5C;
+}
+
+html.dark :is(.app-shell, .app-modal) .text-\[\#5C9E00\] {
+  color: #A3E635;
+}
+
+html.dark :is(.app-shell, .app-modal) .text-\[\#D97706\] {
+  color: #FBBF24;
+}
+
+html.dark :is(.app-shell, .app-modal) .text-\[\#742384\] {
+  color: #E39BF4;
+}
+
+/* Borders & Dividers */
+html.dark :is(.app-shell, .app-modal) .border-\[\#0B252E\]\/6,
+html.dark :is(.app-shell, .app-modal) .border-\[\#0B252E\]\/8,
+html.dark :is(.app-shell, .app-modal) .border-\[\#0B252E\]\/10,
+html.dark :is(.app-shell, .app-modal) .border-\[\#0B252E\]\/12,
+html.dark :is(.app-shell, .app-modal) .border-\[\#0B252E\]\/15 {
+  border-color: rgba(124, 228, 238, 0.15);
+}
+
+html.dark :is(.app-shell, .app-modal) .border-\[\#0B252E\] {
+  border-color: #38D2DF;
+}
+
+html.dark :is(.app-shell, .app-modal) .divide-\[\#0B252E\]\/8 > :not(:last-child) {
+  border-color: rgba(124, 228, 238, 0.12);
+}
+
+/* Interactive hovers */
+html.dark :is(.app-shell, .app-modal) .hover\:bg-\[\#F2F7F8\]:hover,
+html.dark :is(.app-shell, .app-modal) .hover\:bg-\[\#F6FAFB\]:hover,
+html.dark :is(.app-shell, .app-modal) .hover\:bg-\[\#F6FAFB\]\/60:hover,
+html.dark :is(.app-shell, .app-modal) .hover\:bg-\[\#0B252E\]\/5:hover {
+  background-color: rgba(124, 228, 238, 0.1);
+}
+
+html.dark :is(.app-shell, .app-modal) .hover\:bg-\[\#E3F6F8\]:hover {
+  background-color: rgba(11, 142, 154, 0.28);
+}
+
+html.dark :is(.app-shell, .app-modal) .hover\:bg-\[\#FFF0EC\]:hover {
+  background-color: rgba(232, 82, 49, 0.25);
+}
+
+html.dark :is(.app-shell, .app-modal) .hover\:bg-\[\#FFF8EB\]:hover {
+  background-color: rgba(245, 158, 11, 0.24);
+}
+
+html.dark :is(.app-shell, .app-modal) .hover\:text-\[\#0B252E\]:hover {
+  color: #FFFFFF;
+}
+
+/* Inputs, Selects & Textareas */
+html.dark :is(.app-shell, .app-modal) input:not([type="checkbox"]):not([type="radio"]),
+html.dark :is(.app-shell, .app-modal) select,
+html.dark :is(.app-shell, .app-modal) textarea {
+  background-color: #0E2C37;
+  color: #ECF7F9;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -70,3 +261,4 @@
     scroll-behavior: auto !important;
   }
 }
+

@@ -22,6 +22,7 @@ import { OfflineIndicator, PWAInstallButton } from './components/PWAInstallButto
 import { ReportsView } from './components/ReportsView';
 import { StaffPinModal } from './components/StaffPinModal';
 import { TablesWaiterView } from './components/TablesWaiterView';
+import { ThemeToggleButton } from './components/ThemeToggleButton';
 import { WaiterView } from './components/WaiterView';
 import { IMAGES } from './data/menuData';
 import { RestaurantProvider, useRestaurant } from './store/RestaurantContext';
@@ -125,7 +126,7 @@ const AppShell: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6FAFB] text-[#0B252E]">
+    <div className="app-shell min-h-screen flex flex-col bg-[#F6FAFB] text-[#0B252E] transition-colors duration-200">
       {/* Clean 3-Zone Top Bar */}
       <header className="sticky top-0 z-30 h-[54px] md:h-16 bg-white/95 backdrop-blur-md border-b border-[#0B252E]/10">
         <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-8">
@@ -199,6 +200,7 @@ const AppShell: React.FC = () => {
 
           {/* Zone 3: Contextual Primary Actions (No visible Admin button) */}
           <div className="flex items-center gap-2 shrink-0">
+            <ThemeToggleButton variant="header" />
             {isStaff && (
               <button
                 type="button"

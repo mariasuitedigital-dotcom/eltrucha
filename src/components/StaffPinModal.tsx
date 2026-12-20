@@ -65,7 +65,7 @@ export const StaffPinModal: React.FC<StaffPinModalProps> = ({ open, onClose }) =
             exit={{ opacity: 0, y: 24 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl bg-white p-5 sm:p-6 shadow-2xl border border-[#0B252E]/10 max-h-[92vh] overflow-y-auto"
+            className="app-modal w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl bg-white p-5 sm:p-6 shadow-2xl border border-[#0B252E]/10 max-h-[92vh] overflow-y-auto"
           >
             <div className="w-10 h-1.5 bg-[#0B252E]/15 rounded-full mx-auto mb-3 sm:hidden" />
 

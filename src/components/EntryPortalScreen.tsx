@@ -11,6 +11,7 @@ import { IMAGES } from '../data/menuData';
 import { useRestaurant } from '../store/RestaurantContext';
 import { DishImage } from './DishImage';
 import { PWAInstallButton } from './PWAInstallButton';
+import { ThemeToggleButton } from './ThemeToggleButton';
 
 interface EntryPortalScreenProps {
   skipSplash?: boolean;
@@ -64,14 +65,17 @@ export const EntryPortalScreen: React.FC<EntryPortalScreenProps> = ({
   }, [phase]);
 
   return (
-    <div className="relative h-[100dvh] w-full overflow-hidden bg-[#04141A] text-white flex flex-col">
+    <div
+      data-portal-surface
+      className="relative h-[100dvh] w-full overflow-hidden bg-[#EEF7F9] dark:bg-[#04141A] text-[#0B252E] dark:text-white flex flex-col transition-colors duration-300"
+    >
       {/* Ambient Animated Photography Backdrop */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden">
         <AnimatePresence mode="wait">
           <motion.div
             key={slideIdx}
             initial={{ opacity: 0, scale: 1.12 }}
-            animate={{ opacity: phase === 'splash' ? 0.22 : 0.36, scale: 1.02 }}
+            animate={{ opacity: phase === 'splash' ? 0.22 : 0.34, scale: 1.02 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 2.4, ease: 'easeOut' }}
             className="absolute inset-0"
@@ -84,8 +88,8 @@ export const EntryPortalScreen: React.FC<EntryPortalScreenProps> = ({
           </motion.div>
         </AnimatePresence>
 
-        {/* Cinematic deep ocean vignette & slow atmospheric radial glow */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#04141A]/90 via-[#062129]/75 to-[#04141A]/95" />
+        {/* Adaptive coastal light / deep ocean dark atmospheric vignette */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#F4FAFB]/92 via-[#EEF7F9]/84 to-[#E6F4F7]/94 dark:from-[#04141A]/90 dark:via-[#062129]/75 dark:to-[#04141A]/95 transition-colors duration-300" />
         <motion.div
           animate={{
             opacity: [0.32, 0.56, 0.32],
@@ -158,7 +162,7 @@ export const EntryPortalScreen: React.FC<EntryPortalScreenProps> = ({
               initial={{ opacity: 0, y: 24, letterSpacing: '0.32em' }}
               animate={{ opacity: 1, y: 0, letterSpacing: '0.08em' }}
               transition={{ duration: 1.2, delay: 0.75, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-8 font-display text-4xl sm:text-6xl font-extrabold text-white"
+              className="mt-8 font-display text-4xl sm:text-6xl font-extrabold text-[#0B252E] dark:text-white"
             >
               EL TRUCHA
             </motion.h1>
@@ -167,13 +171,13 @@ export const EntryPortalScreen: React.FC<EntryPortalScreenProps> = ({
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.95, delay: 1.35, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-3 text-xs sm:text-sm font-semibold tracking-[0.22em] text-[#FDE047] uppercase"
+              className="mt-3 text-xs sm:text-sm font-semibold tracking-[0.22em] text-[#0B8E9A] dark:text-[#FDE047] uppercase"
             >
               Río y Mar en tu Paladar · Huancayo
             </motion.p>
 
             {/* Sleek unhurried cinematic loading bar */}
-            <div className="mt-10 w-48 h-1 rounded-full bg-white/15 overflow-hidden">
+            <div className="mt-10 w-48 h-1 rounded-full bg-[#0B252E]/12 dark:bg-white/15 overflow-hidden">
               <motion.div
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: 1 }}
@@ -185,9 +189,9 @@ export const EntryPortalScreen: React.FC<EntryPortalScreenProps> = ({
 
             <motion.span
               initial={{ opacity: 0 }}
-              animate={{ opacity: 0.55 }}
+              animate={{ opacity: 0.65 }}
               transition={{ duration: 0.8, delay: 2.0 }}
-              className="mt-5 text-[11px] font-medium tracking-wider text-white/60"
+              className="mt-5 text-[11px] font-medium tracking-wider text-[#0B252E]/60 dark:text-white/60"
             >
               Toca para continuar
             </motion.span>
@@ -223,16 +227,17 @@ export const EntryPortalScreen: React.FC<EntryPortalScreenProps> = ({
                   className="w-11 h-11 sm:w-13 sm:h-13 rounded-full object-cover border-2 border-[#FDE047]/70 shadow-[0_6px_22px_rgba(11,142,154,0.45)] bg-[#05222B]"
                 />
                 <div>
-                  <p className="font-display text-base sm:text-xl font-extrabold leading-none tracking-tight text-white">
+                  <p className="font-display text-base sm:text-xl font-extrabold leading-none tracking-tight text-[#0B252E] dark:text-white">
                     El Trucha
                   </p>
-                  <p className="text-[11px] text-[#FDE047] font-semibold mt-0.5">
+                  <p className="text-[11px] text-[#0B8E9A] dark:text-[#FDE047] font-semibold mt-0.5">
                     Huancayo · Cevichería
                   </p>
                 </div>
               </button>
 
               <div className="flex items-center gap-2">
+                <ThemeToggleButton variant="portal" />
                 <PWAInstallButton variant="hero" />
               </div>
             </motion.div>
@@ -245,15 +250,15 @@ export const EntryPortalScreen: React.FC<EntryPortalScreenProps> = ({
                 transition={{ duration: 0.75, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
                 className="shrink-0 text-center max-w-xl mx-auto mb-3 sm:mb-5"
               >
-                <p className="text-[11px] font-semibold tracking-[0.2em] text-[#7CE4EE] uppercase">
+                <p className="text-[11px] font-semibold tracking-[0.2em] text-[#0B8E9A] dark:text-[#7CE4EE] uppercase">
                   Bienvenido
                 </p>
-                <h2 className="mt-1 font-display text-2xl sm:text-4xl lg:text-[2.65rem] font-extrabold tracking-tight text-balance leading-[1.08]">
+                <h2 className="mt-1 font-display text-2xl sm:text-4xl lg:text-[2.65rem] font-extrabold tracking-tight text-balance leading-[1.08] text-[#0B252E] dark:text-white">
                   ¿Cómo deseas pedir hoy?
                 </h2>
 
                 {/* Compact 2-Branch Selector Pill Bar */}
-                <div className="mt-3 inline-flex items-center p-1 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15">
+                <div className="mt-3 inline-flex items-center p-1 rounded-2xl bg-white/80 dark:bg-white/10 backdrop-blur-md border border-[#0B252E]/12 dark:border-white/15 shadow-sm">
                   {branches.map((branch) => {
                     const selected = branch.id === activeBranch.id;
                     return (
@@ -263,11 +268,17 @@ export const EntryPortalScreen: React.FC<EntryPortalScreenProps> = ({
                         onClick={() => selectBranch(branch.id)}
                         className={`min-h-[38px] px-3.5 sm:px-4 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
                           selected
-                            ? 'bg-[#0B8E9A] text-white shadow-md shadow-[#0B8E9A]/40'
-                            : 'text-white/75 hover:text-white'
+                            ? 'bg-[#0B8E9A] text-white shadow-md shadow-[#0B8E9A]/35'
+                            : 'text-[#0B252E]/70 hover:text-[#0B252E] dark:text-white/75 dark:hover:text-white'
                         }`}
                       >
-                        <MapPin className={`w-3.5 h-3.5 ${selected ? 'text-[#FDE047]' : 'text-white/60'}`} />
+                        <MapPin
+                          className={`w-3.5 h-3.5 ${
+                            selected
+                              ? 'text-[#FDE047]'
+                              : 'text-[#0B8E9A]/70 dark:text-white/60'
+                          }`}
+                        />
                         <span>{branch.name}</span>
                       </button>
                     );
@@ -374,30 +385,33 @@ export const EntryPortalScreen: React.FC<EntryPortalScreenProps> = ({
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
             className="relative z-10 flex-1 min-h-0 flex flex-col justify-center max-w-3xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 overflow-y-auto"
           >
-            <button
-              type="button"
-              onClick={() => setPhase('select')}
-              className="self-start mb-3.5 sm:mb-5 min-h-[40px] px-4 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold inline-flex items-center gap-2 backdrop-blur-sm transition-colors cursor-pointer shrink-0"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Volver
-            </button>
+            <div className="flex items-center justify-between gap-3 mb-3.5 sm:mb-5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setPhase('select')}
+                className="min-h-[40px] px-4 rounded-xl bg-white/85 hover:bg-white text-[#0B252E] border border-[#0B252E]/12 dark:border-white/15 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white text-xs font-bold inline-flex items-center gap-2 backdrop-blur-sm transition-colors cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                Volver
+              </button>
+              <ThemeToggleButton variant="portal" />
+            </div>
 
-            <div className="rounded-3xl bg-[#062129]/85 backdrop-blur-xl border border-white/15 p-5 sm:p-7 shadow-2xl">
+            <div className="rounded-3xl bg-white/92 dark:bg-[#062129]/85 backdrop-blur-xl border border-[#0B252E]/12 dark:border-white/15 p-5 sm:p-7 shadow-2xl">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <p className="text-[11px] font-bold tracking-wider text-[#7CE4EE] uppercase">
+                  <p className="text-[11px] font-bold tracking-wider text-[#0B8E9A] dark:text-[#7CE4EE] uppercase">
                     {activeBranch.name} · {activeBranch.zone}
                   </p>
-                  <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white mt-0.5">
+                  <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0B252E] dark:text-white mt-0.5">
                     ¿En qué mesa estás?
                   </h2>
-                  <p className="text-xs sm:text-sm text-white/70 mt-1">
+                  <p className="text-xs sm:text-sm text-[#0B252E]/65 dark:text-white/70 mt-1">
                     Toca el número de tu mesa para abrir la carta.
                   </p>
                 </div>
 
-                <div className="inline-flex self-start p-1 rounded-xl bg-white/10 border border-white/10">
+                <div className="inline-flex self-start p-1 rounded-xl bg-[#0B252E]/6 dark:bg-white/10 border border-[#0B252E]/10 dark:border-white/10">
                   {branches.map((branch) => {
                     const selected = branch.id === activeBranch.id;
                     return (
@@ -406,7 +420,9 @@ export const EntryPortalScreen: React.FC<EntryPortalScreenProps> = ({
                         type="button"
                         onClick={() => selectBranch(branch.id)}
                         className={`min-h-[34px] px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
-                          selected ? 'bg-[#0B8E9A] text-white' : 'text-white/70 hover:text-white'
+                          selected
+                            ? 'bg-[#0B8E9A] text-white'
+                            : 'text-[#0B252E]/70 hover:text-[#0B252E] dark:text-white/70 dark:hover:text-white'
                         }`}
                       >
                         {branch.shortName}
@@ -427,9 +443,9 @@ export const EntryPortalScreen: React.FC<EntryPortalScreenProps> = ({
                     whileHover={{ y: -2 }}
                     whileTap={{ scale: 0.96 }}
                     onClick={() => enterTableMode(t.tableNumber, activeBranch.id)}
-                    className="min-h-[64px] sm:min-h-[72px] rounded-2xl p-3 bg-white/8 hover:bg-[#0B8E9A]/35 border border-white/15 hover:border-[#0B8E9A] text-white transition-colors cursor-pointer flex flex-col items-center justify-center text-center"
+                    className="min-h-[64px] sm:min-h-[72px] rounded-2xl p-3 bg-[#F2F7F8] hover:bg-[#0B8E9A] border border-[#0B252E]/10 hover:border-[#0B8E9A] text-[#0B252E] hover:text-white dark:bg-white/8 dark:hover:bg-[#0B8E9A]/35 dark:border-white/15 dark:hover:border-[#0B8E9A] dark:text-white transition-colors cursor-pointer flex flex-col items-center justify-center text-center group"
                   >
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[#7CE4EE]">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[#0B8E9A] group-hover:text-white/90 dark:text-[#7CE4EE]">
                       Mesa
                     </span>
                     <span className="font-display text-xl sm:text-2xl font-extrabold leading-none mt-0.5 tabular-nums">

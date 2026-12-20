@@ -25,6 +25,13 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/png" href="/pwa-192x192.png" />
     <script>
+      (function () {
+        try {
+          if (window.localStorage.getItem('el_trucha_theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
       window.__deferredPWAInstallPrompt = null;
       window.addEventListener('beforeinstallprompt', function (e) {
         e.preventDefault();
@@ -41,7 +48,7 @@
       rel="stylesheet"
     />
   </head>
-  <body class="bg-[#F6FAFB] text-[#0B252E] antialiased selection:bg-[#0B8E9A]/20 selection:text-[#0B252E]">
+  <body class="bg-[#F6FAFB] dark:bg-[#04141A] text-[#0B252E] dark:text-[#ECF7F9] antialiased selection:bg-[#0B8E9A]/25 selection:text-[#0B252E] dark:selection:text-white transition-colors duration-200">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

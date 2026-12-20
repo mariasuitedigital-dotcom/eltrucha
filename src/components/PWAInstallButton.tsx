@@ -103,7 +103,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ variant = 'c
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl bg-white p-6 shadow-2xl border border-[#0B252E]/10 text-[#0B252E]"
+            className="app-modal w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl bg-white p-6 shadow-2xl border border-[#0B252E]/10 text-[#0B252E]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="w-10 h-1.5 bg-[#0B252E]/15 rounded-full mx-auto mb-4 sm:hidden" />

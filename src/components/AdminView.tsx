@@ -348,7 +348,10 @@ export const AdminView: React.FC = () => {
                   El Trucha · {activeBranch.name}
                 </p>
                 <h3 className="font-display text-xl font-bold text-[#0B252E]">Mesa {mesaNum}</h3>
-                <div className="my-4 w-40 h-40 rounded-xl bg-[#F6FAFB] border border-[#0B252E]/8 flex items-center justify-center overflow-hidden">
+                <div
+                  data-qr-box
+                  className="my-4 w-40 h-40 rounded-xl bg-white p-1.5 border border-[#0B252E]/8 flex items-center justify-center overflow-hidden"
+                >
                   {qrMap[mesaNum] ? (
                     <img
                       src={qrMap[mesaNum]}
